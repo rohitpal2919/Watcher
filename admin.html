@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WATCHER Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#151515;padding:20px;border-bottom:2px solid #ff6b35}
+.logo{color:#ff6b35;font-size:25px;font-weight:bold;letter-spacing:3px}
+main{max-width:700px;margin:30px auto;padding:15px}
+h1{font-size:27px}
+.card{background:#171717;padding:20px;border-radius:12px;margin:20px 0}
+label{display:block;margin:15px 0 7px;color:#ccc}
+input,select,textarea{width:100%;padding:13px;background:#252525;color:white;border:1px solid #444;border-radius:7px}
+button{background:#ff6b35;color:white;border:0;padding:13px 20px;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:18px}
+.note{color:#aaa;font-size:13px;line-height:1.6}
+#result{color:#79df9b;margin-top:15px}
+</style>
+</head>
+<body>
+<header><div class="logo">WATCHER</div><p>ADMIN CONTROL PANEL</p></header>
+<main>
+<h1>Content Manager</h1>
+<p class="note">Add details for content you own or are authorized to distribute.</p>
+
+<div class="card">
+<h2>Add New Content</h2>
+<form id="contentForm">
+<label>Content Title</label>
+<input id="title" required placeholder="Enter title">
+
+<label>Category</label>
+<select id="category">
+<option>Movie</option>
+<option>Anime</option>
+<option>Web Series</option>
+<option>Documentary</option>
+<option>Short Film</option>
+</select>
+
+<label>Language</label>
+<input id="language" placeholder="e.g. Hindi, English">
+
+<label>Poster Image URL</label>
+<input id="poster" type="url" placeholder="https://...">
+
+<label>Video URL</label>
+<input id="video" type="url" placeholder="Authorized video URL">
+
+<label>Description</label>
+<textarea id="description" rows="4" placeholder="Content description"></textarea>
+
+<button type="submit">Save Content Details</button>
+</form>
+<p id="result"></p>
+</div>
+</main>
+<script>
+document.getElementById('contentForm').addEventListener('submit',function(e){
+e.preventDefault();
+const item={
+title:document.getElementById('title').value,
+category:document.getElementById('category').value,
+language:document.getElementById('language').value,
+poster:document.getElementById('poster').value,
+video:document.getElementById('video').value,
+description:document.getElementById('description').value
+};
+let items=JSON.parse(localStorage.getItem('watcherContent')||'[]');
+items.push(item);
+localStorage.setItem('watcherContent',JSON.stringify(items));
+document.getElementById('result').textContent='Content details saved in this browser.';
+this.reset();
+});
+</script>
+</body>
+</html>

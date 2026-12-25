@@ -1,123 +1,109 @@
-
+Your 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#09090f">
-<title>WATCHER — Stream Your World</title>
+<title>WATCHER | Stream Your World</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#09090f;color:#fff;font-family:Arial,sans-serif}
-header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#101018;position:sticky;top:0;z-index:5}
-.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:#ff6b35}
+body{background:#090909;color:white;font-family:Arial,sans-serif}
+header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#111;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:900;color:#ff6b35;letter-spacing:3px}
 nav{display:flex;gap:22px}
-nav a{color:#ddd;text-decoration:none;font-size:14px}
-.hero{min-height:390px;padding:90px 7%;background:linear-gradient(90deg,#09090f 15%,#151526 65%,#29202c);display:flex;align-items:center}
-.hero-content{max-width:580px}
-.tag{color:#ff784d;font-weight:bold;letter-spacing:2px;font-size:12px}
-h1{font-size:52px;margin:18px 0}
-.hero p{color:#bbb;line-height:1.7}
-.btn{display:inline-block;margin-top:24px;padding:13px 24px;background:#ff623b;color:white;text-decoration:none;border-radius:6px;font-weight:bold}
-main{padding:35px 6%}
-.search{width:100%;padding:15px;background:#181822;border:1px solid #343442;border-radius:8px;color:white;font-size:15px;margin-bottom:35px}
-.section-title{font-size:23px;margin-bottom:20px}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:35px}
-.category{padding:10px 17px;background:#1a1a25;border-radius:20px;color:#ddd;font-size:13px}
-.movies{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
-.card{background:#171720;border-radius:9px;overflow:hidden;transition:.2s}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#ff6b35}
+.search{background:#222;border:1px solid #444;color:white;padding:10px 14px;border-radius:20px;width:150px}
+.hero{min-height:390px;padding:80px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#090909 25%,#25140f 70%,#090909)}
+.hero h1{font-size:clamp(38px,7vw,68px);margin-bottom:15px}
+.hero p{color:#ccc;max-width:480px;line-height:1.7}
+.btn{display:inline-block;margin-top:22px;background:#ff6b35;color:white;text-decoration:none;padding:13px 25px;border-radius:5px;font-weight:bold}
+section{padding:35px 6%}
+section h2{font-size:23px;margin-bottom:20px}
+.categories{display:flex;gap:12px;flex-wrap:wrap}
+.category{padding:12px 22px;border:1px solid #444;border-radius:22px;color:#ddd;background:#151515}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
+.card{background:#171717;border-radius:9px;overflow:hidden;transition:.2s}
 .card:hover{transform:translateY(-5px)}
-.poster{height:190px;background:linear-gradient(145deg,#31263d,#111827);display:flex;align-items:center;justify-content:center;font-size:35px;color:#ff7951}
-.info{padding:13px}
-.info h3{font-size:15px;margin-bottom:7px}
-.info p{font-size:12px;color:#999}
-footer{margin-top:55px;padding:35px 6%;background:#11111a;color:#999;text-align:center;line-height:2}
-footer strong{color:#ff7045}
-@media(max-width:600px){
-header{padding:0 4%}
-nav{gap:10px}
-nav a{font-size:11px}
-h1{font-size:39px}
-.hero{min-height:340px;padding:65px 6%}
-.poster{height:160px}
-}
+.poster{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:22px;font-weight:bold;background:linear-gradient(145deg,#4b2016,#171717 75%)}
+.card h3{font-size:15px;padding:12px 10px 5px}
+.card p{font-size:12px;color:#aaa;padding:0 10px 14px}
+footer{text-align:center;padding:30px;color:#888;border-top:1px solid #222}
+@media(max-width:600px){nav{gap:10px}nav a{font-size:12px}.search{width:105px}.hero{min-height:330px}}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">WATCHER</div>
 <nav>
 <a href="#">Home</a>
-<a href="#movies">Explore</a>
-<a href="#categories">Categories</a>
+<a href="#movies">Movies</a>
+<a href="#anime">Anime</a>
+<a href="#series">Series</a>
 </nav>
+<input class="search" id="search" placeholder="Search...">
 </header>
 
-<section class="hero">
-<div class="hero-content">
-<div class="tag">YOUR ENTERTAINMENT WORLD</div>
-<h1>Stream Your World.</h1>
-<p>Discover movies, anime, web series and documentaries in one place. Your entertainment journey starts here.</p>
-<a href="#movies" class="btn">Explore Now →</a>
+<div class="hero">
+<div>
+<p style="color:#ff6b35;font-weight:bold">YOUR ENTERTAINMENT DESTINATION</p>
+<h1>STREAM YOUR<br>WORLD.</h1>
+<p>Discover movies, anime, web series and documentaries — all in one place.</p>
+<a href="#movies" class="btn">EXPLORE NOW</a>
+</div>
+</div>
+
+<section>
+<h2>Explore Categories</h2>
+<div class="categories">
+<div class="category">Movies</div>
+<div class="category">Anime</div>
+<div class="category">Web Series</div>
+<div class="category">Documentaries</div>
+<div class="category">Short Films</div>
 </div>
 </section>
 
-<main>
-<input class="search" id="search" type="search" placeholder="Search movies, anime and series...">
-
-<h2 class="section-title" id="categories">Browse Categories</h2>
-<div class="categories">
-<span class="category">Movies</span>
-<span class="category">Anime</span>
-<span class="category">Web Series</span>
-<span class="category">Documentaries</span>
-<span class="category">Animation</span>
+<section id="movies">
+<h2>Featured Movies</h2>
+<div class="grid">
+<div class="card"><div class="poster">CINEMA</div><h3>Movie Collection</h3><p>Movies</p></div>
+<div class="card"><div class="poster">ACTION</div><h3>Action Zone</h3><p>Action</p></div>
+<div class="card"><div class="poster">DRAMA</div><h3>Drama Collection</h3><p>Drama</p></div>
+<div class="card"><div class="poster">ADVENTURE</div><h3>Adventure World</h3><p>Adventure</p></div>
 </div>
+</section>
 
-<h2 class="section-title" id="movies">Explore WATCHER</h2>
-<div class="movies" id="movieList">
-
-<div class="card">
-<div class="poster">▶</div>
-<div class="info"><h3>Coming Soon</h3><p>Movie • Featured</p></div>
+<section id="anime">
+<h2>Anime Universe</h2>
+<div class="grid">
+<div class="card"><div class="poster">ANIME</div><h3>Anime Collection</h3><p>Animation</p></div>
+<div class="card"><div class="poster">FANTASY</div><h3>Fantasy World</h3><p>Fantasy</p></div>
+<div class="card"><div class="poster">ACTION</div><h3>Anime Action</h3><p>Action</p></div>
 </div>
+</section>
 
-<div class="card">
-<div class="poster">★</div>
-<div class="info"><h3>Coming Soon</h3><p>Anime • Featured</p></div>
+<section id="series">
+<h2>Web Series</h2>
+<div class="grid">
+<div class="card"><div class="poster">SERIES</div><h3>Series Collection</h3><p>Web Series</p></div>
+<div class="card"><div class="poster">STORIES</div><h3>Story World</h3><p>Drama</p></div>
 </div>
-
-<div class="card">
-<div class="poster">W</div>
-<div class="info"><h3>Coming Soon</h3><p>Web Series</p></div>
-</div>
-
-<div class="card">
-<div class="poster">✦</div>
-<div class="info"><h3>Coming Soon</h3><p>Documentary</p></div>
-</div>
-
-</div>
-</main>
+</section>
 
 <footer>
-<strong>WATCHER</strong>
-<p>Your entertainment. Your world.</p>
-<p>© 2026 WATCHER. All rights reserved.</p>
-<p>Only original and properly licensed content.</p>
+<div class="logo">WATCHER</div>
+<p style="margin-top:12px">Stream Your World. © 2026 WATCHER</p>
 </footer>
 
 <script>
-const search = document.getElementById("search");
-const cards = document.querySelectorAll(".card");
-search.addEventListener("input", () => {
-const term = search.value.toLowerCase();
-cards.forEach(card => {
-card.style.display = card.innerText.toLowerCase().includes(term) ? "" : "none";
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{
+const term=search.value.toLowerCase();
+document.querySelectorAll('.card').forEach(card=>{
+card.style.display=card.innerText.toLowerCase().includes(term)?'block':'none';
 });
 });
 </script>
-
 </body>
 </html>

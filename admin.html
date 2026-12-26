@@ -3,798 +3,437 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#eaf6ff">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
 <title>WATCHER — Admin Studio</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
-  color-scheme:light;
-  --bg:#eaf6ff;
-  --bg2:#dcefff;
-  --panel:rgba(255,255,255,.72);
-  --panel2:rgba(255,255,255,.9);
-  --text:#18364b;
-  --muted:#668398;
-  --line:rgba(80,145,185,.2);
-  --accent:#168fc7;
-  --accent2:#35c8d8;
-  --danger:#dc5366;
-  --shadow:0 15px 45px rgba(50,105,145,.12);
+ --bg:#eaf6ff;--bg2:#dcefff;
+ --panel:rgba(255,255,255,.78);--surface:#fff;
+ --text:#18364b;--muted:#668398;
+ --line:rgba(80,145,185,.2);
+ --accent:#168fc7;--cyan:#35c8d8;
 }
-[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#07111f;
-  --bg2:#0b1d30;
-  --panel:rgba(17,36,55,.78);
-  --panel2:rgba(21,45,67,.95);
-  --text:#e8f6ff;
-  --muted:#91aabd;
-  --line:rgba(135,190,220,.15);
-  --accent:#35bde8;
-  --accent2:#35e6e0;
-  --danger:#ff7185;
-  --shadow:0 15px 45px rgba(0,0,0,.22);
+[data-theme=dark]{
+ color-scheme:dark;
+ --bg:#07111f;--bg2:#0b1d30;
+ --panel:rgba(17,36,55,.88);--surface:#142b40;
+ --text:#e8f6ff;--muted:#91aabd;
+ --line:rgba(135,190,220,.15);
+ --accent:#35bde8;--cyan:#35e6e0;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--text);
-  background:linear-gradient(135deg,var(--bg),var(--bg2));
-  min-height:100vh;
-  transition:.25s;
+ margin:0;min-height:100vh;
+ font-family:Arial,sans-serif;color:var(--text);
+ background:linear-gradient(135deg,var(--bg),var(--bg2));
 }
-button,input,select,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
-.app{min-height:100vh}
 header{
-  height:72px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 25px;
-  border-bottom:1px solid var(--line);
-  background:var(--panel);
-  backdrop-filter:blur(18px);
-  position:sticky;
-  top:0;
-  z-index:10;
+ height:68px;padding:0 18px;
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--panel);border-bottom:1px solid var(--line);
+ position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);
 }
-.logo{font-size:22px;font-weight:900;letter-spacing:3px}
+.logo{font-size:21px;font-weight:900;letter-spacing:3px}
 .logo span{color:var(--accent)}
-.header-right{display:flex;gap:10px;align-items:center}
-.theme-select,.btn{
-  border:1px solid var(--line);
-  background:var(--panel2);
-  color:var(--text);
-  padding:10px 14px;
-  border-radius:12px;
-}
-.btn.primary{
-  background:linear-gradient(120deg,var(--accent),var(--accent2));
-  color:white;border:0;font-weight:700;
-}
-.btn.danger{color:var(--danger)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.layout{
-  display:grid;
-  grid-template-columns:230px 1fr;
-  min-height:calc(100vh - 72px);
-}
-.sidebar{
-  padding:22px 14px;
-  border-right:1px solid var(--line);
-}
-.nav{
-  width:100%;
-  text-align:left;
-  padding:14px;
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  border-radius:13px;
-  margin-bottom:7px;
-}
-.nav.active,.nav:hover{
-  background:var(--panel2);
-  color:var(--accent);
-}
-main{padding:28px;min-width:0}
+main{max-width:1000px;margin:auto;padding:25px 15px 80px}
+h1{font-size:27px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 17px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
 .glass{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:22px;
-  box-shadow:var(--shadow);
-  backdrop-filter:blur(18px);
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:20px;padding:20px;margin-top:20px;
+ backdrop-filter:blur(18px);
+ box-shadow:0 12px 40px rgba(30,90,130,.1);
 }
-h1{font-size:27px;margin:0 0 8px}
-h2{font-size:19px;margin:0 0 18px}
-.muted{color:var(--muted);font-size:13px}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:15px;
-  margin:22px 0;
-}
-.stat strong{display:block;font-size:29px;margin-top:12px}
-.stat small{color:var(--muted)}
-.form-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
-}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .field{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}
-.field.full{grid-column:1/-1}
+.full{grid-column:1/-1}
 label{font-size:13px;color:var(--muted)}
 input,select,textarea{
-  width:100%;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:13px;
-  color:var(--text);
-  background:var(--panel2);
-  outline:none;
-}
-input:focus,textarea:focus,select:focus{
-  border-color:var(--accent);
+ width:100%;padding:13px;border-radius:12px;
+ border:1px solid var(--line);
+ background:var(--surface);color:var(--text);outline:none;
 }
 textarea{min-height:110px;resize:vertical}
-.checkline{
-  display:flex;align-items:center;gap:10px;
-  margin:12px 0 18px;color:var(--muted);font-size:14px;
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.btn{
+ padding:12px 16px;border:1px solid var(--line);
+ border-radius:12px;background:var(--surface);color:var(--text);
 }
-.checkline input{width:auto}
-.upload-area{
-  border:2px dashed var(--line);
-  border-radius:18px;
-  padding:22px;
-  text-align:center;
-  background:var(--panel2);
+.primary{
+ background:linear-gradient(120deg,var(--accent),var(--cyan));
+ color:white;border:0;font-weight:bold;
 }
-.upload-area input{display:none}
-.upload-icon{font-size:34px;margin-bottom:8px}
-.progress-track{
-  height:9px;background:var(--line);
-  border-radius:20px;overflow:hidden;margin:15px 0;
+.btn:disabled{opacity:.5}
+.upload{
+ border:2px dashed var(--line);border-radius:16px;
+ padding:20px;text-align:center;background:var(--surface);
 }
-.progress-fill{
-  height:100%;width:0%;
-  background:linear-gradient(90deg,var(--accent),var(--accent2));
-  transition:width .15s;
+.upload input{display:none}
+.upload label{display:inline-block;margin-top:12px}
+.preview{
+ max-width:100%;max-height:180px;border-radius:12px;margin-top:12px;
 }
-.progress-info{
-  display:flex;justify-content:space-between;
-  color:var(--muted);font-size:12px;
+.filename{font-size:12px;overflow-wrap:anywhere;margin-top:10px}
+.progress{
+ height:9px;border-radius:20px;background:var(--line);
+ overflow:hidden;margin:12px 0;
 }
-.status{font-size:13px;margin-top:12px;line-height:1.5}
-.status.error{color:var(--danger)}
-.status.success{color:#16a579}
-.content-list{display:grid;gap:12px;margin-top:18px}
-.content-item{
-  display:flex;gap:15px;align-items:center;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  border-radius:15px;padding:12px;
+.bar{
+ height:100%;width:0;
+ background:linear-gradient(90deg,var(--accent),var(--cyan));
 }
-.poster{
-  width:58px;height:78px;object-fit:cover;
-  border-radius:9px;background:var(--line);
+.row{display:flex;justify-content:space-between;gap:10px}
+.status{font-size:13px;line-height:1.6;margin-top:13px}
+.list{display:grid;gap:12px;margin-top:15px}
+.item{
+ display:flex;gap:12px;align-items:center;
+ padding:12px;border-radius:14px;
+ border:1px solid var(--line);background:var(--surface);
 }
+.thumb{width:52px;height:74px;object-fit:cover;border-radius:8px}
 .item-info{flex:1;min-width:0}
-.item-info strong{display:block;overflow-wrap:anywhere}
-.item-actions{display:flex;gap:7px;flex-wrap:wrap}
-.pill{
-  display:inline-block;padding:5px 9px;
-  border-radius:20px;background:var(--line);
-  color:var(--muted);font-size:11px;margin-top:6px;
-}
-.login-wrap{
-  min-height:calc(100vh - 72px);
-  display:grid;place-items:center;padding:20px;
-}
-.login-card{width:min(420px,100%)}
-.login-card .field{margin-top:17px}
-.empty{text-align:center;padding:35px;color:var(--muted)}
-.mobile-nav{display:none}
+.item-info strong{overflow-wrap:anywhere}
+.item-info small{display:block;color:var(--muted);margin-top:5px}
 #toast{
-  position:fixed;bottom:22px;right:22px;
-  background:var(--panel2);border:1px solid var(--line);
-  box-shadow:var(--shadow);padding:14px 18px;
-  border-radius:14px;z-index:99;max-width:90%;
+ position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:var(--surface);padding:13px 17px;
+ border:1px solid var(--line);border-radius:12px;
+ box-shadow:0 10px 30px #0002;z-index:10;
 }
-@media(max-width:750px){
-  .layout{grid-template-columns:1fr}
-  .sidebar{display:none}
-  main{padding:17px 13px 100px}
-  header{padding:0 14px;height:64px}
-  .logo{font-size:18px}
-  .stats{grid-template-columns:1fr 1fr}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .glass{padding:17px}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:10px;left:10px;right:10px;
-    background:var(--panel2);border:1px solid var(--line);
-    backdrop-filter:blur(20px);border-radius:22px;
-    padding:8px;z-index:20;justify-content:space-around;
-    box-shadow:var(--shadow);
-  }
-  .mobile-nav button{
-    border:0;background:transparent;color:var(--muted);
-    padding:10px 8px;font-size:11px;border-radius:12px;
-  }
-  .mobile-nav button.active{color:var(--accent);background:var(--line)}
-  .content-item{align-items:flex-start;flex-wrap:wrap}
-  .item-actions{width:100%}
+@media(max-width:650px){
+ main{padding:18px 12px 50px}
+ .grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .glass{padding:15px}
+ .logo{font-size:18px}
+ .item{align-items:flex-start}
 }
 </style>
 </head>
-
 <body>
-<div class="app">
 
 <header>
-  <div class="logo">WATCHER<span>.</span></div>
-  <div class="header-right">
-    <select class="theme-select" id="themeSelect" aria-label="Theme">
-      <option value="auto">Auto</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-    <button class="btn" id="logoutBtn" onclick="logout()" hidden>Logout</button>
-  </div>
+ <div class="logo">WATCHER<span>.</span></div>
+ <select id="theme">
+  <option value="auto">Auto</option>
+  <option value="light">Light</option>
+  <option value="dark">Dark</option>
+ </select>
 </header>
 
-<section id="loginScreen" class="login-wrap">
-  <div class="glass login-card">
-    <div class="logo">WATCHER<span>.</span></div>
-    <p class="muted">ADMIN CONTROL CENTER</p>
-    <h1>Welcome Back</h1>
+<main>
+ <h1>Admin Studio</h1>
+ <p class="muted">Manage your WATCHER content and media.</p>
+
+ <section class="glass">
+  <h2>Add New Content</h2>
+
+  <form id="form">
+   <div class="grid">
     <div class="field">
-      <label>Email Address</label>
-      <input id="email" type="email" autocomplete="username" placeholder="Admin email">
+     <label>Content Title *</label>
+     <input id="title" required maxlength="180" placeholder="Enter title">
     </div>
+
     <div class="field">
-      <label>Password</label>
-      <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+     <label>Category *</label>
+     <select id="category" required>
+      <option value="">Choose category</option>
+      <option>Movie</option><option>Series</option>
+      <option>Documentary</option><option>Short Film</option>
+      <option>Animation</option><option>Other</option>
+     </select>
     </div>
-    <button class="btn primary" style="width:100%" onclick="login()">Sign In</button>
-    <div id="loginStatus" class="status"></div>
+
+    <div class="field">
+     <label>Language *</label>
+     <select id="language" required>
+      <option value="">Choose language</option>
+      <option>Hindi</option><option>English</option>
+      <option>Japanese</option><option>Korean</option>
+      <option>Other</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>Visibility</label>
+     <select id="published">
+      <option value="true">Published</option>
+      <option value="false">Draft</option>
+     </select>
+    </div>
+
+    <div class="field full">
+     <label>Description *</label>
+     <textarea id="description" required placeholder="Write description"></textarea>
+    </div>
+   </div>
+
+   <div class="field">
+    <label>Poster Image *</label>
+    <div class="upload">
+     <div style="font-size:30px">▧</div>
+     <p class="muted">Choose an image from your tablet.</p>
+     <label class="btn primary" for="poster">Select Poster</label>
+     <input id="poster" type="file" accept="image/*" required>
+     <div id="posterName" class="filename">No image selected</div>
+     <img id="posterPreview" class="preview" hidden alt="Poster preview">
+    </div>
+   </div>
+
+   <div class="field">
+    <label>Video File *</label>
+    <div class="upload">
+     <div style="font-size:30px">▶</div>
+     <p class="muted">Choose an authorized video from your tablet.</p>
+     <label class="btn primary" for="video">Select Video</label>
+     <input id="video" type="file" accept="video/*" required>
+     <div id="videoName" class="filename">No video selected</div>
+    </div>
+   </div>
+
+   <div id="progressBox" hidden>
+    <div class="row">
+     <span id="progressLabel" class="muted">Uploading</span>
+     <strong id="percent">0%</strong>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="row muted">
+     <span id="done">0 MB</span><span id="total">0 MB</span>
+    </div>
+   </div>
+
+   <div class="field">
+    <label>
+     <input id="rights" type="checkbox" style="width:auto">
+     I own or have permission to distribute these files.
+    </label>
+   </div>
+
+   <button class="btn primary" id="save" type="submit">
+    Upload & Save Content
+   </button>
+   <button class="btn" id="clear" type="button">Clear</button>
+   <div id="status" class="status"></div>
+  </form>
+ </section>
+
+ <section class="glass">
+  <h2>Content Library</h2>
+  <button class="btn" id="refresh">Refresh</button>
+  <div id="library" class="list">
+   <div class="muted">Loading content...</div>
   </div>
-</section>
+ </section>
+</main>
 
-<section id="adminScreen" class="layout hidden">
-  <aside class="sidebar">
-    <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')">◈ Dashboard</button>
-    <button class="nav" data-page="add" onclick="showPage('add')">＋ Add Content</button>
-    <button class="nav" data-page="manage" onclick="showPage('manage')">▤ Manage Content</button>
-  </aside>
-
-  <main>
-    <section id="dashboardPage">
-      <h1>Dashboard</h1>
-      <p class="muted">Your WATCHER content overview.</p>
-      <div class="stats">
-        <div class="glass stat"><small>Total Content</small><strong id="totalStat">0</strong></div>
-        <div class="glass stat"><small>Published</small><strong id="publishedStat">0</strong></div>
-        <div class="glass stat"><small>Drafts</small><strong id="draftStat">0</strong></div>
-      </div>
-      <div class="glass">
-        <h2>System Information</h2>
-        <p class="muted">Admin panel: Local server</p>
-        <p class="muted">Database: Supabase</p>
-        <p class="muted">Video storage: Tablet Movies folder</p>
-        <p class="muted">Keep the tablet and server running while using local videos.</p>
-      </div>
-    </section>
-
-    <section id="addPage" class="hidden">
-      <h1 id="formHeading">Add New Content</h1>
-      <p class="muted">Add your own or properly licensed video content.</p>
-
-      <div class="glass">
-        <form id="contentForm">
-          <div class="form-grid">
-            <div class="field">
-              <label>Title *</label>
-              <input id="title" required maxlength="180" placeholder="Enter title">
-            </div>
-            <div class="field">
-              <label>Category</label>
-              <input id="category" placeholder="Movie, Documentary, Short Film">
-            </div>
-            <div class="field">
-              <label>Language</label>
-              <input id="language" placeholder="Hindi, English...">
-            </div>
-            <div class="field">
-              <label>Poster URL</label>
-              <input id="poster" type="url" placeholder="https://...">
-            </div>
-            <div class="field full">
-              <label>Description</label>
-              <textarea id="description" placeholder="Write a description..."></textarea>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Video Upload — Tablet Storage</label>
-            <div class="upload-area">
-              <div class="upload-icon">☁</div>
-              <strong id="fileLabel">Choose your video</strong>
-              <p class="muted">Select a video from your tablet's storage.</p>
-              <label class="btn primary" for="videoFile">Choose Video</label>
-              <input id="videoFile" type="file" accept="video/*">
-            </div>
-          </div>
-
-          <div id="progressBox" class="hidden">
-            <div class="progress-info">
-              <span id="progressStatus">Uploading...</span>
-              <strong id="progressPercent">0%</strong>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="progress-info">
-              <span id="progressDone">0 MB</span>
-              <span id="progressTotal">0 MB</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Video URL (automatically filled after upload, or enter an authorized URL)</label>
-            <input id="videoUrl" type="url" placeholder="Video URL">
-          </div>
-
-          <div class="checkline">
-            <input id="published" type="checkbox" checked>
-            <label for="published">Publish this content</label>
-          </div>
-
-          <div class="checkline">
-            <input id="confirmRights" type="checkbox">
-            <label for="confirmRights">I own this video or have permission to distribute it.</label>
-          </div>
-
-          <button class="btn primary" id="saveBtn" type="submit">Save Content</button>
-          <button class="btn" type="button" onclick="resetForm()">Clear Form</button>
-          <div id="formStatus" class="status"></div>
-        </form>
-      </div>
-    </section>
-
-    <section id="managePage" class="hidden">
-      <h1>Manage Content</h1>
-      <p class="muted">View, edit, publish or delete your content.</p>
-      <div class="glass">
-        <button class="btn" onclick="loadContent()">↻ Refresh</button>
-        <div id="contentList" class="content-list">
-          <div class="empty">Loading content...</div>
-        </div>
-      </div>
-    </section>
-  </main>
-</section>
-
-<nav class="mobile-nav hidden" id="mobileNav">
-  <button class="active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
-  <button data-page="add" onclick="showPage('add')">＋ Add</button>
-  <button data-page="manage" onclick="showPage('manage')">Manage</button>
-</nav>
-
-<div id="toast" class="hidden"></div>
-</div>
+<div id="toast" hidden></div>
 
 <script>
-// ---------------- CONFIG ----------------
+// SUPABASE CONFIG
+const SUPABASE_URL="https://jbltcwycxhmwdurgqgdn.supabase.co";
+const SUPABASE_KEY="sb_publishable_k-pkrJUOIM8EIoCCW07kYA_EttUIycH";
 
-const SUPABASE_URL = "https://jbltcwycxhmwdurgqgdn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_k-pkrJUOIM8EIoCCW07kYA_EttUIycH";
-const ADMIN_UID = "9e1b88de-656c-4bc1-84c7-09b6e05d019c";
+// Configure these two paths for your SimpleHttpServer.
+const POSTER_FOLDER="/Movies/";
+const VIDEO_FOLDER="/Movies/";
 
-// Movies folder served by SimpleHttpServer.
-// WATCHER folder is the server root; Movies is a shared subfolder.
-const VIDEO_UPLOAD_PATH = "/Movies/";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-// ----------------------------------------
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let contentItems = [];
-let editingId = null;
-let uploadedUrl = "";
-let activeUpload = null;
-
-const $ = id => document.getElementById(id);
-
-function toast(message){
-  const el=$("toast");
-  el.textContent=message;
-  el.classList.remove("hidden");
-  setTimeout(()=>el.classList.add("hidden"),3500);
+function notify(message){
+ const t=$("toast");
+ t.textContent=message;
+ t.hidden=false;
+ setTimeout(()=>t.hidden=true,3500);
+}
+function bytes(n){
+ if(!n)return "0 MB";
+ const u=["B","KB","MB","GB","TB"];
+ const i=Math.floor(Math.log(n)/Math.log(1024));
+ return (n/1024**i).toFixed(2)+" "+u[i];
+}
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 // THEME
-
-function applyTheme(value){
-  const theme=value==="auto"
-    ? (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")
-    : value;
-  document.documentElement.dataset.theme=theme;
+function setTheme(v){
+ const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+ document.documentElement.dataset.theme=v==="auto"?(dark?"dark":"light"):v;
 }
-const savedTheme=localStorage.getItem("watcher-admin-theme")||"auto";
-$("themeSelect").value=savedTheme;
-applyTheme(savedTheme);
+$("theme").onchange=e=>setTheme(e.target.value);
+setTheme("auto");
 
-$("themeSelect").addEventListener("change",e=>{
-  localStorage.setItem("watcher-admin-theme",e.target.value);
-  applyTheme(e.target.value);
-});
+// PREVIEW
+let previewURL=null;
+$("poster").onchange=()=>{
+ const f=$("poster").files[0];
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=null;
+ if(!f)return;
+ if(!f.type.startsWith("image/")){
+  notify("Select an image file.");
+  $("poster").value="";
+  return;
+ }
+ previewURL=URL.createObjectURL(f);
+ $("posterName").textContent=f.name+" • "+bytes(f.size);
+ $("posterPreview").src=previewURL;
+ $("posterPreview").hidden=false;
+};
+$("video").onchange=()=>{
+ const f=$("video").files[0];
+ $("videoName").textContent=f?f.name+" • "+bytes(f.size):"No video selected";
+};
 
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
-  if($("themeSelect").value==="auto") applyTheme("auto");
-});
+// UPLOAD
+function uploadFile(file,folder,label){
+ return new Promise((resolve,reject)=>{
+  const name=Date.now()+"_"+crypto.randomUUID()+"_"+
+   file.name.replace(/[^\w.-]/g,"_");
 
-// AUTH
+  const data=new FormData();
+  data.append("f",file,name);
 
-async function login(){
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  $("loginStatus").textContent="Signing in...";
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST",location.origin+folder,true);
 
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error) throw error;
+  $("progressBox").hidden=false;
+  $("progressLabel").textContent="Uploading "+label;
+  $("total").textContent=bytes(file.size);
 
-    if(data.user.id!==ADMIN_UID){
-      await db.auth.signOut();
-      throw new Error("This account is not authorized as admin.");
-    }
+  xhr.upload.onprogress=e=>{
+   if(!e.lengthComputable)return;
+   const p=Math.round(e.loaded/e.total*100);
+   $("percent").textContent=p+"%";
+   $("bar").style.width=p+"%";
+   $("done").textContent=bytes(e.loaded);
+  };
 
-    await showAdmin();
-  }catch(error){
-    $("loginStatus").textContent=error.message;
-    $("loginStatus").className="status error";
-  }
-}
-
-async function logout(){
-  await db.auth.signOut();
-  location.reload();
-}
-
-async function showAdmin(){
-  const {data:{user}}=await db.auth.getUser();
-  if(!user || user.id!==ADMIN_UID){
-    $("loginScreen").classList.remove("hidden");
-    $("adminScreen").classList.add("hidden");
-    return;
-  }
-
-  $("loginScreen").classList.add("hidden");
-  $("adminScreen").classList.remove("hidden");
-  $("mobileNav").classList.remove("hidden");
-  $("logoutBtn").hidden=false;
-
-  await loadContent();
-}
-
-db.auth.onAuthStateChange(async(event,session)=>{
-  if(event==="SIGNED_IN" && session){
-    if(session.user.id===ADMIN_UID) await showAdmin();
-    else await db.auth.signOut();
-  }
-});
-
-(async()=>{
-  const {data:{session}}=await db.auth.getSession();
-  if(session){
-    if(session.user.id===ADMIN_UID) await showAdmin();
-    else await db.auth.signOut();
-  }
-})();
-
-// NAVIGATION
-
-function showPage(page){
-  ["dashboard","add","manage"].forEach(p=>{
-    $(p+"Page").classList.toggle("hidden",p!==page);
-  });
-
-  document.querySelectorAll("[data-page]").forEach(button=>{
-    button.classList.toggle("active",button.dataset.page===page);
-  });
-
-  if(page==="manage") loadContent();
+  xhr.onload=()=>{
+   if(xhr.status>=200&&xhr.status<300){
+    resolve(location.origin+folder+encodeURIComponent(name));
+   }else reject(new Error(label+" upload failed: HTTP "+xhr.status));
+  };
+  xhr.onerror=()=>reject(new Error("Server connection failed."));
+  xhr.onabort=()=>reject(new Error("Upload cancelled."));
+  xhr.send(data);
+ });
 }
 
-// VIDEO UPLOAD
+// SAVE
+$("form").onsubmit=async e=>{
+ e.preventDefault();
 
-$("videoFile").addEventListener("change",()=>{
-  const file=$("videoFile").files[0];
-  $("fileLabel").textContent=file
-    ? file.name+" ("+formatBytes(file.size)+")"
-    : "Choose your video";
-});
+ const poster=$("poster").files[0];
+ const video=$("video").files[0];
 
-function formatBytes(bytes){
-  if(!bytes) return "0 MB";
-  const units=["B","KB","MB","GB","TB"];
-  const i=Math.floor(Math.log(bytes)/Math.log(1024));
-  return (bytes/Math.pow(1024,i)).toFixed(2)+" "+units[i];
+ if(!poster||!video){
+  notify("Select both poster and video.");
+  return;
+ }
+ if(!$("rights").checked){
+  notify("Confirm media distribution permission.");
+  return;
+ }
+
+ $("save").disabled=true;
+ $("status").textContent="Starting upload...";
+
+ try{
+  $("progressLabel").textContent="Uploading poster";
+  const posterURL=await uploadFile(poster,POSTER_FOLDER,"poster");
+
+  const videoURL=await uploadFile(video,VIDEO_FOLDER,"video");
+
+  $("status").textContent="Saving database record...";
+
+  const record={
+   title:$("title").value.trim(),
+   category:$("category").value,
+   language:$("language").value,
+   description:$("description").value.trim(),
+   poster_url:posterURL,
+   video_url:videoURL,
+   is_published:$("published").value==="true"
+  };
+
+  const {error}=await db.from("Watcher_content").insert(record);
+  if(error)throw error;
+
+  $("status").textContent="Content saved successfully.";
+  $("status").className="status";
+  notify("Content saved.");
+  clearForm();
+  await loadLibrary();
+
+ }catch(err){
+  $("status").textContent=err.message;
+  notify(err.message);
+ }finally{
+  $("save").disabled=false;
+ }
+};
+
+// RESET
+function clearForm(){
+ $("form").reset();
+ $("posterPreview").hidden=true;
+ $("posterName").textContent="No image selected";
+ $("videoName").textContent="No video selected";
+ $("progressBox").hidden=true;
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=null;
+}
+$("clear").onclick=clearForm;
+
+// LIBRARY
+async function loadLibrary(){
+ $("library").innerHTML='<div class="muted">Loading...</div>';
+
+ const {data,error}=await db.from("Watcher_content")
+  .select("id,title,category,language,poster_url,is_published")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("library").textContent="Database error: "+error.message;
+  return;
+ }
+ if(!data?.length){
+  $("library").innerHTML='<div class="muted">No content yet.</div>';
+  return;
+ }
+
+ $("library").innerHTML=data.map(x=>`
+  <div class="item">
+   <img class="thumb" src="${escapeHTML(x.poster_url)}" alt="">
+   <div class="item-info">
+    <strong>${escapeHTML(x.title)}</strong>
+    <small>${escapeHTML(x.category)} • ${escapeHTML(x.language)}</small>
+    <small>${x.is_published?"Published":"Draft"}</small>
+   </div>
+   <button class="btn" onclick="removeRecord('${escapeHTML(x.id)}')">Delete</button>
+  </div>
+ `).join("");
 }
 
-function uploadVideo(file){
-  return new Promise((resolve,reject)=>{
-    // Use a simple filename to avoid URL encoding and path issues.
-    const safeName=file.name.replace(/[^\w.\-() ]/g,"_");
-    const uploadUrl=location.origin+VIDEO_UPLOAD_PATH;
-
-    const xhr=new XMLHttpRequest();
-    const form=new FormData();
-
-    // SimpleHttpServer requires multipart field name "f".
-    form.append("f",file,safeName);
-
-    activeUpload=xhr;
-    $("progressBox").classList.remove("hidden");
-    $("progressStatus").textContent="Uploading video...";
-    $("progressPercent").textContent="0%";
-    $("progressFill").style.width="0%";
-    $("progressDone").textContent="0 MB";
-    $("progressTotal").textContent=formatBytes(file.size);
-
-    xhr.open("POST",uploadUrl,true);
-    xhr.withCredentials=true;
-
-    xhr.upload.onprogress=e=>{
-      if(!e.lengthComputable) return;
-      const percent=Math.round(e.loaded/e.total*100);
-      $("progressPercent").textContent=percent+"%";
-      $("progressFill").style.width=percent+"%";
-      $("progressDone").textContent=formatBytes(e.loaded);
-      $("progressTotal").textContent=formatBytes(e.total);
-    };
-
-    xhr.onload=()=>{
-      activeUpload=null;
-      if(xhr.status>=200 && xhr.status<300){
-        // The server may rename duplicates. Use a unique filename
-        // for each upload to keep the generated URL predictable.
-        const url=uploadUrl+encodeURIComponent(safeName);
-        $("progressStatus").textContent="Upload completed";
-        resolve(url);
-      }else{
-        reject(new Error("Upload failed. Server response: HTTP "+xhr.status));
-      }
-    };
-
-    xhr.onerror=()=>{
-      activeUpload=null;
-      reject(new Error("Network error. Check that the server is running and the folder is writable."));
-    };
-
-    xhr.onabort=()=>{
-      activeUpload=null;
-      reject(new Error("Upload cancelled."));
-    };
-
-    xhr.send(form);
-  });
+async function removeRecord(id){
+ if(!confirm("Delete this content record?"))return;
+ const {error}=await db.from("Watcher_content").delete().eq("id",id);
+ if(error){notify(error.message);return;}
+ notify("Record deleted.");
+ loadLibrary();
 }
-
-// SAVE / EDIT
-
-$("contentForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-
-  const title=$("title").value.trim();
-  if(!title){
-    toast("Enter a title first.");
-    return;
-  }
-
-  const file=$("videoFile").files[0];
-  const alreadyHasUrl=$("videoUrl").value.trim();
-
-  if(file && !$("confirmRights").checked){
-    toast("Confirm that you have rights to upload this video.");
-    return;
-  }
-
-  if(!file && !alreadyHasUrl && !editingId){
-    toast("Select a video or enter an authorized video URL.");
-    return;
-  }
-
-  $("saveBtn").disabled=true;
-  $("formStatus").textContent="Processing...";
-
-  try{
-    let videoUrl=alreadyHasUrl;
-
-    if(file){
-      // Upload to the Movies folder on this same local server.
-      // Use a unique filename to avoid the server's duplicate renaming.
-      const uniqueFile=makeUniqueFile(file);
-      videoUrl=await uploadVideo(uniqueFile);
-      $("videoUrl").value=videoUrl;
-    }
-
-    const record={
-      title,
-      category:$("category").value.trim(),
-      language:$("language").value.trim(),
-      poster_url:$("poster").value.trim(),
-      video_url:videoUrl,
-      description:$("description").value.trim(),
-      is_published:$("published").checked
-    };
-
-    let result;
-
-    if(editingId){
-      result=await db.from("Watcher_content")
-        .update(record)
-        .eq("id",editingId);
-    }else{
-      result=await db.from("Watcher_content").insert(record);
-    }
-
-    if(result.error) throw result.error;
-
-    $("formStatus").textContent="Content saved successfully.";
-    $("formStatus").className="status success";
-    toast("Content saved successfully.");
-
-    resetForm();
-    await loadContent();
-    showPage("manage");
-
-  }catch(error){
-    $("formStatus").textContent=error.message;
-    $("formStatus").className="status error";
-    toast("Error: "+error.message);
-  }finally{
-    $("saveBtn").disabled=false;
-  }
-});
-
-function makeUniqueFile(file){
-  const dot=file.name.lastIndexOf(".");
-  const base=dot>0?file.name.slice(0,dot):file.name;
-  const ext=dot>0?file.name.slice(dot):"";
-  const unique=base+"-"+Date.now()+ext;
-  return new File([file],unique,{type:file.type,lastModified:file.lastModified});
-}
-
-function resetForm(){
-  $("contentForm").reset();
-  $("progressBox").classList.add("hidden");
-  $("fileLabel").textContent="Choose your video";
-  $("formHeading").textContent="Add New Content";
-  $("saveBtn").textContent="Save Content";
-  $("formStatus").textContent="";
-  $("formStatus").className="status";
-  editingId=null;
-  uploadedUrl="";
-  activeUpload=null;
-}
-
-// LOAD CONTENT
-
-async function loadContent(){
-  $("contentList").innerHTML='<div class="empty">Loading...</div>';
-
-  const {data,error}=await db.from("Watcher_content")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    $("contentList").innerHTML='<div class="empty">Unable to load content: '+escapeHtml(error.message)+'</div>';
-    return;
-  }
-
-  contentItems=data||[];
-  $("totalStat").textContent=contentItems.length;
-  $("publishedStat").textContent=contentItems.filter(x=>x.is_published).length;
-  $("draftStat").textContent=contentItems.filter(x=>!x.is_published).length;
-
-  if(!contentItems.length){
-    $("contentList").innerHTML='<div class="empty">No content added yet.</div>';
-    return;
-  }
-
-  $("contentList").innerHTML=contentItems.map(item=>`
-    <div class="content-item">
-      <img class="poster" src="${escapeAttr(item.poster_url||"")}"
-        onerror="this.style.visibility='hidden'" alt="">
-      <div class="item-info">
-        <strong>${escapeHtml(item.title)}</strong>
-        <span class="pill">${escapeHtml(item.category||"Uncategorized")}</span>
-        <span class="pill">${item.is_published?"Published":"Draft"}</span>
-      </div>
-      <div class="item-actions">
-        <button class="btn" onclick="editContent('${escapeAttr(item.id)}')">Edit</button>
-        <button class="btn" onclick="togglePublish('${escapeAttr(item.id)}')">
-          ${item.is_published?"Unpublish":"Publish"}
-        </button>
-        <button class="btn danger" onclick="deleteContent('${escapeAttr(item.id)}')">Delete</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-function escapeAttr(value){
-  return escapeHtml(value);
-}
-
-// EDIT
-
-function editContent(id){
-  const item=contentItems.find(x=>String(x.id)===String(id));
-  if(!item) return;
-
-  editingId=item.id;
-  $("title").value=item.title||"";
-  $("category").value=item.category||"";
-  $("language").value=item.language||"";
-  $("poster").value=item.poster_url||"";
-  $("description").value=item.description||"";
-  $("videoUrl").value=item.video_url||"";
-  $("published").checked=!!item.is_published;
-
-  $("formHeading").textContent="Edit Content";
-  $("saveBtn").textContent="Update Content";
-  $("videoFile").value="";
-  $("fileLabel").textContent="Choose a replacement video (optional)";
-
-  showPage("add");
-}
-
-// PUBLISH
-
-async function togglePublish(id){
-  const item=contentItems.find(x=>String(x.id)===String(id));
-  if(!item) return;
-
-  const {error}=await db.from("Watcher_content")
-    .update({is_published:!item.is_published})
-    .eq("id",id);
-
-  if(error){toast(error.message);return;}
-  toast("Content status updated.");
-  await loadContent();
-}
-
-// DELETE
-
-async function deleteContent(id){
-  const item=contentItems.find(x=>String(x.id)===String(id));
-  if(!item) return;
-
-  if(!confirm("Delete "+item.title+" from the database? This does not delete its video file.")) return;
-
-  const {error}=await db.from("Watcher_content")
-    .delete()
-    .eq("id",id);
-
-  if(error){toast(error.message);return;}
-  toast("Content deleted.");
-  await loadContent();
-}
-
+$("refresh").onclick=loadLibrary;
+loadLibrary();
 </script>
 </body>
 </html>

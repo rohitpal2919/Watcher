@@ -4,77 +4,1214 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WATCHER Admin Panel</title>
+<meta name="theme-color" content="#07111f">
+<title>WATCHER — Admin Dashboard</title>
+
 <style>
+:root{
+  --bg:#07111f;
+  --panel:rgba(17,34,55,.78);
+  --panel2:#10243a;
+  --cyan:#35e6e0;
+  --blue:#397bff;
+  --text:#f4f8ff;
+  --muted:#91a5bd;
+  --border:rgba(255,255,255,.09);
+  --danger:#ff647c;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{background:#151515;padding:20px;border-bottom:2px solid #ff6b35}
-.logo{color:#ff6b35;font-size:25px;font-weight:bold;letter-spacing:3px}
-main{max-width:700px;margin:30px auto;padding:15px}
-h1{font-size:27px}
-.card{background:#171717;padding:20px;border-radius:12px;margin:20px 0}
-label{display:block;margin:15px 0 7px;color:#ccc}
-input,select,textarea{width:100%;padding:13px;background:#252525;color:white;border:1px solid #444;border-radius:7px}
-button{background:#ff6b35;color:white;border:0;padding:13px 20px;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:18px}
-.note{color:#aaa;font-size:13px;line-height:1.6}
-#result{color:#79df9b;margin-top:15px}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(24,125,170,.20),transparent 40%),
+    radial-gradient(ellipse at 90% 90%,rgba(52,80,190,.17),transparent 40%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:245px;
+  padding:25px 17px;
+  background:rgba(7,18,32,.88);
+  border-right:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:5;
+}
+.logo{
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:4px;
+  margin:5px 12px 5px;
+  background:linear-gradient(90deg,#fff,var(--cyan));
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.logo-sub{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:3px;
+  margin:0 13px 40px;
+}
+.nav-label{
+  color:#607991;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:25px 12px 12px;
+}
+.nav-btn{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  padding:14px;
+  margin:5px 0;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:#9db0c6;
+  text-align:left;
+  transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:linear-gradient(100deg,rgba(53,230,224,.15),rgba(57,123,255,.10));
+  border-color:rgba(53,230,224,.2);
+  color:var(--cyan);
+}
+.nav-icon{font-size:18px;width:22px}
+.sidebar-bottom{
+  position:absolute;
+  bottom:25px;
+  left:17px;
+  right:17px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel);
+  font-size:12px;
+  color:var(--muted);
+}
+.status-dot{
+  display:inline-block;
+  width:8px;height:8px;
+  background:var(--cyan);
+  border-radius:50%;
+  margin-right:7px;
+}
+
+/* Main */
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  padding:30px 35px 100px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:35px;
+}
+.topbar small{color:var(--muted)}
+.topbar h1{font-size:25px;margin:5px 0}
+.admin-badge{
+  padding:10px 15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:30px;
+  font-size:12px;
+  color:var(--cyan);
+}
+.section{display:none}
+.section.active{display:block}
+.heading{margin-bottom:24px}
+.heading h2{font-size:22px;margin:0 0 7px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+
+/* Stats */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+  margin-bottom:28px;
+}
+.stat{
+  background:linear-gradient(145deg,rgba(21,49,72,.85),rgba(12,27,46,.85));
+  border:1px solid var(--border);
+  padding:22px;
+  border-radius:17px;
+  box-shadow:0 12px 35px rgba(0,0,0,.13);
+}
+.stat-icon{font-size:22px}
+.stat h3{font-size:30px;margin:16px 0 5px}
+.stat p{color:var(--muted);font-size:12px;margin:0}
+
+/* Cards */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:24px;
+  margin-bottom:22px;
+  backdrop-filter:blur(15px);
+}
+.card h3{margin:0 0 20px;font-size:17px}
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+}
+.action{
+  padding:20px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.025);
+  border-radius:14px;
+  color:white;
+  text-align:left;
+}
+.action:hover{border-color:var(--cyan)}
+.action span{display:block;font-size:24px;margin-bottom:12px}
+.action strong{font-size:14px}
+.action p{font-size:12px;color:var(--muted);margin:7px 0 0}
+
+/* Form */
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 18px;
+}
+.field{margin-bottom:17px}
+.field.full{grid-column:1/-1}
+label{
+  display:block;
+  color:#b9c9da;
+  font-size:12px;
+  margin-bottom:9px;
+}
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:10px;
+  outline:none;
+  background:#0b1a2c;
+  color:white;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(53,230,224,.08);
+}
+textarea{resize:vertical}
+.primary{
+  padding:14px 22px;
+  border:0;
+  border-radius:10px;
+  color:#061521;
+  background:linear-gradient(100deg,var(--cyan),#65baff);
+  font-weight:bold;
+}
+.primary:hover{filter:brightness(1.1)}
+.secondary{
+  padding:12px 17px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--panel2);
+  color:white;
+}
+#result{font-size:13px;color:var(--cyan);margin-top:15px}
+
+/* Content list */
+.content-item{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+.poster{
+  width:53px;height:70px;
+  border-radius:8px;
+  background:#152b43;
+  object-fit:cover;
+}
+.item-info{flex:1;min-width:0}
+.item-info strong{display:block;font-size:13px}
+.item-info small{color:var(--muted);font-size:11px}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.small-btn{
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:8px 10px;
+  color:white;
+  background:#142b43;
+  font-size:11px;
+}
+.delete-btn{color:var(--danger)}
+.empty{color:var(--muted);font-size:13px;padding:20px 0}
+.mobile-menu{display:none}
+
+/* Responsive */
+@media(max-width:850px){
+  .sidebar{width:205px}
+  .main{margin-left:205px;width:calc(100% - 205px);padding:25px 20px}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .sidebar{
+    width:100%;
+    height:66px;
+    top:auto;
+    bottom:0;
+    padding:5px 8px;
+    border-right:0;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    background:rgba(7,18,32,.97);
+  }
+  .logo,.logo-sub,.nav-label,.sidebar-bottom{display:none}
+  .nav-btn{
+    width:auto;
+    flex-direction:column;
+    gap:3px;
+    padding:7px 9px;
+    margin:0;
+    font-size:10px;
+    text-align:center;
+  }
+  .nav-icon{font-size:18px}
+  .main{
+    margin:0;
+    width:100%;
+    padding:22px 15px 90px;
+  }
+  .topbar{margin-bottom:25px}
+  .topbar h1{font-size:21px}
+  .admin-badge{font-size:10px;padding:8px}
+  .stats{gap:10px}
+  .stat{padding:16px}
+  .stat h3{font-size:25px}
+  .card{padding:17px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .quick-actions{grid-template-columns:1fr 1fr}
+  .content-item{gap:9px}
+  .item-actions{flex-direction:column}
+}
 </style>
 </head>
+
 <body>
-<header><div class="logo">WATCHER</div><p>ADMIN CONTROL PANEL</p></header>
-<main>
-<h1>Content Manager</h1>
-<p class="note">Add details for content you own or are authorized to distribute.</p>
+<div class="layout">
 
-<div class="card">
-<h2>Add New Content</h2>
-<form id="contentForm">
-<label>Content Title</label>
-<input id="title" required placeholder="Enter title">
+<aside class="sidebar">
+  <div class="logo">WATCHER</div>
+  <div class="logo-sub">ADMIN CONTROL CENTER</div>
 
-<label>Category</label>
-<select id="category">
-<option>Movie</option>
-<option>Anime</option>
-<option>Web Series</option>
-<option>Documentary</option>
-<option>Short Film</option>
-</select>
+  <div class="nav-label">WORKSPACE</div>
 
-<label>Language</label>
-<input id="language" placeholder="e.g. Hindi, English">
+  <button class="nav-btn active" data-page="dashboard">
+    <span class="nav-icon">▦</span> Dashboard
+  </button>
+  <button class="nav-btn" data-page="add">
+    <span class="nav-icon">＋</span> Add Content
+  </button>
+  <button class="nav-btn" data-page="manage">
+    <span class="nav-icon">▤</span> Manage Content
+  </button>
 
-<label>Poster Image URL</label>
-<input id="poster" type="url" placeholder="https://...">
+  <div class="sidebar-bottom">
+    <span class="status-dot"></span> WATCHER Admin Interface
+    <br><br>Design preview · Local storage
+  </div>
+</aside>
 
-<label>Video URL</label>
-<input id="video" type="url" placeholder="Authorized video URL">
+<main class="main">
 
-<label>Description</label>
-<textarea id="description" rows="4" placeholder="Content description"></textarea>
+<header class="topbar">
+  <div>
+    <small>WATCHER / ADMIN</small>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="admin-badge">✦ ADMIN PANEL</div>
+</header>
 
-<button type="submit">Save Content Details</button>
-</form>
-<p id="result"></p>
-</div>
+<!-- DASHBOARD -->
+<section class="section active" id="dashboard">
+  <div class="heading">
+    <h2>Welcome Back, Admin</h2>
+    <p>Manage your WATCHER content from one place.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-icon">🎬</span>
+      <h3 id="totalCount">0</h3>
+      <p>Total Content</p>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">🌐</span>
+      <h3 id="publishedCount">0</h3>
+      <p>Saved Content</p>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">📝</span>
+      <h3 id="draftCount">0</h3>
+      <p>Draft Content</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <div class="quick-actions">
+      <button class="action" onclick="showPage('add')">
+        <span>＋</span>
+        <strong>Add New Content</strong>
+        <p>Add a movie, anime or series.</p>
+      </button>
+      <button class="action" onclick="showPage('manage')">
+        <span>▤</span>
+        <strong>Manage Library</strong>
+        <p>View your saved content.</p>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recently Added</h3>
+    <div id="recentList"></div>
+  </div>
+</section>
+
+<!-- ADD CONTENT -->
+<section class="section" id="add">
+  <div class="heading">
+    <h2>Add New Content</h2>
+    <p>Enter details for content you own or are authorized to distribute.</p>
+  </div>
+
+  <div class="card">
+    <form id="contentForm">
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Content Title *</label>
+          <input id="title" required placeholder="Enter content title">
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option>Movie</option>
+            <option>Anime</option>
+            <option>Web Series</option>
+            <option>Documentary</option>
+            <option>Short Film</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Language</label>
+          <input id="language" placeholder="Hindi, English...">
+        </div>
+
+        <div class="field full">
+          <label>Poster Image URL</label>
+          <input id="poster" type="url" placeholder="https://example.com/poster.jpg">
+        </div>
+
+        <div class="field full">
+          <label>Authorized Video URL</label>
+          <input id="video" type="url" placeholder="https://example.com/video">
+        </div>
+
+        <div class="field full">
+          <label>Description</label>
+          <textarea id="description" rows="4" placeholder="Write content description..."></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Visibility</label>
+          <select id="visibility">
+            <option value="true">Published</option>
+            <option value="false">Draft</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="primary" type="submit">Save Content Details →</button>
+      <p id="result"></p>
+    </form>
+  </div>
+</section>
+
+<!-- MANAGE CONTENT -->
+<section class="section" id="manage">
+  <div class="heading">
+    <h2>Manage Content</h2>
+    <p>Review and manage your saved content.</p>
+  </div>
+
+  <div class="card">
+    <h3>Your Content Library</h3>
+    <div id="contentList"></div>
+  </div>
+</section>
+
 </main>
+</div>
+
 <script>
-document.getElementById('contentForm').addEventListener('submit',function(e){
-e.preventDefault();
-const item={
-title:document.getElementById('title').value,
-category:document.getElementById('category').value,
-language:document.getElementById('language').value,
-poster:document.getElementById('poster').value,
-video:document.getElementById('video').value,
-description:document.getElementById('description').value
+const pages = {
+  dashboard:"Dashboard",
+  add:"Add Content",
+  manage:"Manage Content"
 };
-let items=JSON.parse(localStorage.getItem('watcherContent')||'[]');
-items.push(item);
-localStorage.setItem('watcherContent',JSON.stringify(items));
-document.getElementById('result').textContent='Content details saved in this browser.';
-this.reset();
+
+function getItems(){
+  return JSON.parse(localStorage.getItem("watcherContent") || "[]");
+}
+
+function saveItems(items){
+  localStorage.setItem("watcherContent",JSON.stringify(items));
+}
+
+function showPage(page){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  document.getElementById("pageTitle").textContent=pages[page];
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
+
+document.getElementById("contentForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const items=getItems();
+
+  items.push({
+    id:Date.now(),
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    language:document.getElementById("language").value.trim(),
+    poster:document.getElementById("poster").value.trim(),
+    video:document.getElementById("video").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    published:document.getElementById("visibility").value==="true"
+  });
+
+  saveItems(items);
+  this.reset();
+  document.getElementById("result").textContent="✓ Content details saved in this browser.";
+  render();
+});
+
+function render(){
+  const items=getItems();
+
+  document.getElementById("totalCount").textContent=items.length;
+  document.getElementById("publishedCount").textContent=items.filter(i=>i.published!==false).length;
+  document.getElementById("draftCount").textContent=items.filter(i=>i.published===false).length;
+
+  const makeItem=(item)=>{
+    const div=document.createElement("div");
+    div.className="content-item";
+
+    const img=document.createElement("img");
+    img.className="poster";
+    img.src=item.poster||"";
+    img.alt="";
+    img.onerror=()=>{img.style.visibility="hidden"};
+
+    const info=document.createElement("div");
+    info.className="item-info";
+
+    const name=document.createElement("strong");
+    name.textContent=item.title;
+
+    const details=document.createElement("small");
+    details.textContent=(item.category||"Content")+" · "+(item.language||"Language not set");
+
+    info.append(name,details);
+
+    const actions=document.createElement("div");
+    actions.className="item-actions";
+
+    const status=document.createElement("span");
+    status.className="small-btn";
+    status.textContent=item.published===false?"Draft":"Published";
+
+    const toggle=document.createElement("button");
+    toggle.className="small-btn";
+    toggle.textContent=item.published===false?"Publish":"Unpublish";
+    toggle.onclick=()=>{
+      const all=getItems();
+      const found=all.find(i=>i.id===item.id);
+      if(found){
+        found.published=found.published===false;
+        saveItems(all);
+        render();
+      }
+    };
+
+    const del=document.createElement("button");
+    del.className="small-btn delete-btn";
+    del.textContent="Delete";
+    del.onclick=()=>{
+      if(confirm("Delete this content?")){
+        saveItems(getItems().filter(i=>i.id!==item.id));
+        render();
+      }
+    };
+
+    actions.append(status,toggle,del);
+    div.append(img,info,actions);
+    return div;
+  };
+
+  const recent=document.getElementById("recentList");
+  const list=document.getElementById("contentList");
+
+  recent.replaceChildren();
+  list.replaceChildren();
+
+  if(!items.length){
+    recent.innerHTML='<p class="empty">No content added yet.</p>';
+    list.innerHTML='<p class="empty">Your content library is empty.</p>';
+    return;
+  }
+
+  [...items].reverse().slice(0,4).forEach(i=>recent.append(makeItem(i)));
+  [...items].reverse().forEach(i=>list.append(makeItem(i)));
+}
+
+render();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>WATCHER — Admin Dashboard</title>
+
+<style>
+:root{
+  --bg:#07111f;
+  --panel:rgba(17,34,55,.78);
+  --panel2:#10243a;
+  --cyan:#35e6e0;
+  --blue:#397bff;
+  --text:#f4f8ff;
+  --muted:#91a5bd;
+  --border:rgba(255,255,255,.09);
+  --danger:#ff647c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(24,125,170,.20),transparent 40%),
+    radial-gradient(ellipse at 90% 90%,rgba(52,80,190,.17),transparent 40%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:245px;
+  padding:25px 17px;
+  background:rgba(7,18,32,.88);
+  border-right:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:5;
+}
+.logo{
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:4px;
+  margin:5px 12px 5px;
+  background:linear-gradient(90deg,#fff,var(--cyan));
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.logo-sub{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:3px;
+  margin:0 13px 40px;
+}
+.nav-label{
+  color:#607991;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:25px 12px 12px;
+}
+.nav-btn{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  padding:14px;
+  margin:5px 0;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:#9db0c6;
+  text-align:left;
+  transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:linear-gradient(100deg,rgba(53,230,224,.15),rgba(57,123,255,.10));
+  border-color:rgba(53,230,224,.2);
+  color:var(--cyan);
+}
+.nav-icon{font-size:18px;width:22px}
+.sidebar-bottom{
+  position:absolute;
+  bottom:25px;
+  left:17px;
+  right:17px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel);
+  font-size:12px;
+  color:var(--muted);
+}
+.status-dot{
+  display:inline-block;
+  width:8px;height:8px;
+  background:var(--cyan);
+  border-radius:50%;
+  margin-right:7px;
+}
+
+/* Main */
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  padding:30px 35px 100px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:35px;
+}
+.topbar small{color:var(--muted)}
+.topbar h1{font-size:25px;margin:5px 0}
+.admin-badge{
+  padding:10px 15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:30px;
+  font-size:12px;
+  color:var(--cyan);
+}
+.section{display:none}
+.section.active{display:block}
+.heading{margin-bottom:24px}
+.heading h2{font-size:22px;margin:0 0 7px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+
+/* Stats */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+  margin-bottom:28px;
+}
+.stat{
+  background:linear-gradient(145deg,rgba(21,49,72,.85),rgba(12,27,46,.85));
+  border:1px solid var(--border);
+  padding:22px;
+  border-radius:17px;
+  box-shadow:0 12px 35px rgba(0,0,0,.13);
+}
+.stat-icon{font-size:22px}
+.stat h3{font-size:30px;margin:16px 0 5px}
+.stat p{color:var(--muted);font-size:12px;margin:0}
+
+/* Cards */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:24px;
+  margin-bottom:22px;
+  backdrop-filter:blur(15px);
+}
+.card h3{margin:0 0 20px;font-size:17px}
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+}
+.action{
+  padding:20px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.025);
+  border-radius:14px;
+  color:white;
+  text-align:left;
+}
+.action:hover{border-color:var(--cyan)}
+.action span{display:block;font-size:24px;margin-bottom:12px}
+.action strong{font-size:14px}
+.action p{font-size:12px;color:var(--muted);margin:7px 0 0}
+
+/* Form */
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 18px;
+}
+.field{margin-bottom:17px}
+.field.full{grid-column:1/-1}
+label{
+  display:block;
+  color:#b9c9da;
+  font-size:12px;
+  margin-bottom:9px;
+}
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:10px;
+  outline:none;
+  background:#0b1a2c;
+  color:white;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(53,230,224,.08);
+}
+textarea{resize:vertical}
+.primary{
+  padding:14px 22px;
+  border:0;
+  border-radius:10px;
+  color:#061521;
+  background:linear-gradient(100deg,var(--cyan),#65baff);
+  font-weight:bold;
+}
+.primary:hover{filter:brightness(1.1)}
+.secondary{
+  padding:12px 17px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--panel2);
+  color:white;
+}
+#result{font-size:13px;color:var(--cyan);margin-top:15px}
+
+/* Content list */
+.content-item{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+.poster{
+  width:53px;height:70px;
+  border-radius:8px;
+  background:#152b43;
+  object-fit:cover;
+}
+.item-info{flex:1;min-width:0}
+.item-info strong{display:block;font-size:13px}
+.item-info small{color:var(--muted);font-size:11px}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.small-btn{
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:8px 10px;
+  color:white;
+  background:#142b43;
+  font-size:11px;
+}
+.delete-btn{color:var(--danger)}
+.empty{color:var(--muted);font-size:13px;padding:20px 0}
+.mobile-menu{display:none}
+
+/* Responsive */
+@media(max-width:850px){
+  .sidebar{width:205px}
+  .main{margin-left:205px;width:calc(100% - 205px);padding:25px 20px}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .sidebar{
+    width:100%;
+    height:66px;
+    top:auto;
+    bottom:0;
+    padding:5px 8px;
+    border-right:0;
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    background:rgba(7,18,32,.97);
+  }
+  .logo,.logo-sub,.nav-label,.sidebar-bottom{display:none}
+  .nav-btn{
+    width:auto;
+    flex-direction:column;
+    gap:3px;
+    padding:7px 9px;
+    margin:0;
+    font-size:10px;
+    text-align:center;
+  }
+  .nav-icon{font-size:18px}
+  .main{
+    margin:0;
+    width:100%;
+    padding:22px 15px 90px;
+  }
+  .topbar{margin-bottom:25px}
+  .topbar h1{font-size:21px}
+  .admin-badge{font-size:10px;padding:8px}
+  .stats{gap:10px}
+  .stat{padding:16px}
+  .stat h3{font-size:25px}
+  .card{padding:17px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .quick-actions{grid-template-columns:1fr 1fr}
+  .content-item{gap:9px}
+  .item-actions{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">WATCHER</div>
+  <div class="logo-sub">ADMIN CONTROL CENTER</div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <button class="nav-btn active" data-page="dashboard">
+    <span class="nav-icon">▦</span> Dashboard
+  </button>
+  <button class="nav-btn" data-page="add">
+    <span class="nav-icon">＋</span> Add Content
+  </button>
+  <button class="nav-btn" data-page="manage">
+    <span class="nav-icon">▤</span> Manage Content
+  </button>
+
+  <div class="sidebar-bottom">
+    <span class="status-dot"></span> WATCHER Admin Interface
+    <br><br>Design preview · Local storage
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <small>WATCHER / ADMIN</small>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="admin-badge">✦ ADMIN PANEL</div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="section active" id="dashboard">
+  <div class="heading">
+    <h2>Welcome Back, Admin</h2>
+    <p>Manage your WATCHER content from one place.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-icon">🎬</span>
+      <h3 id="totalCount">0</h3>
+      <p>Total Content</p>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">🌐</span>
+      <h3 id="publishedCount">0</h3>
+      <p>Saved Content</p>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">📝</span>
+      <h3 id="draftCount">0</h3>
+      <p>Draft Content</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <div class="quick-actions">
+      <button class="action" onclick="showPage('add')">
+        <span>＋</span>
+        <strong>Add New Content</strong>
+        <p>Add a movie, anime or series.</p>
+      </button>
+      <button class="action" onclick="showPage('manage')">
+        <span>▤</span>
+        <strong>Manage Library</strong>
+        <p>View your saved content.</p>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recently Added</h3>
+    <div id="recentList"></div>
+  </div>
+</section>
+
+<!-- ADD CONTENT -->
+<section class="section" id="add">
+  <div class="heading">
+    <h2>Add New Content</h2>
+    <p>Enter details for content you own or are authorized to distribute.</p>
+  </div>
+
+  <div class="card">
+    <form id="contentForm">
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Content Title *</label>
+          <input id="title" required placeholder="Enter content title">
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option>Movie</option>
+            <option>Anime</option>
+            <option>Web Series</option>
+            <option>Documentary</option>
+            <option>Short Film</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Language</label>
+          <input id="language" placeholder="Hindi, English...">
+        </div>
+
+        <div class="field full">
+          <label>Poster Image URL</label>
+          <input id="poster" type="url" placeholder="https://example.com/poster.jpg">
+        </div>
+
+        <div class="field full">
+          <label>Authorized Video URL</label>
+          <input id="video" type="url" placeholder="https://example.com/video">
+        </div>
+
+        <div class="field full">
+          <label>Description</label>
+          <textarea id="description" rows="4" placeholder="Write content description..."></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Visibility</label>
+          <select id="visibility">
+            <option value="true">Published</option>
+            <option value="false">Draft</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="primary" type="submit">Save Content Details →</button>
+      <p id="result"></p>
+    </form>
+  </div>
+</section>
+
+<!-- MANAGE CONTENT -->
+<section class="section" id="manage">
+  <div class="heading">
+    <h2>Manage Content</h2>
+    <p>Review and manage your saved content.</p>
+  </div>
+
+  <div class="card">
+    <h3>Your Content Library</h3>
+    <div id="contentList"></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const pages = {
+  dashboard:"Dashboard",
+  add:"Add Content",
+  manage:"Manage Content"
+};
+
+function getItems(){
+  return JSON.parse(localStorage.getItem("watcherContent") || "[]");
+}
+
+function saveItems(items){
+  localStorage.setItem("watcherContent",JSON.stringify(items));
+}
+
+function showPage(page){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  document.getElementById("pageTitle").textContent=pages[page];
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+document.getElementById("contentForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const items=getItems();
+
+  items.push({
+    id:Date.now(),
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    language:document.getElementById("language").value.trim(),
+    poster:document.getElementById("poster").value.trim(),
+    video:document.getElementById("video").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    published:document.getElementById("visibility").value==="true"
+  });
+
+  saveItems(items);
+  this.reset();
+  document.getElementById("result").textContent="✓ Content details saved in this browser.";
+  render();
+});
+
+function render(){
+  const items=getItems();
+
+  document.getElementById("totalCount").textContent=items.length;
+  document.getElementById("publishedCount").textContent=items.filter(i=>i.published!==false).length;
+  document.getElementById("draftCount").textContent=items.filter(i=>i.published===false).length;
+
+  const makeItem=(item)=>{
+    const div=document.createElement("div");
+    div.className="content-item";
+
+    const img=document.createElement("img");
+    img.className="poster";
+    img.src=item.poster||"";
+    img.alt="";
+    img.onerror=()=>{img.style.visibility="hidden"};
+
+    const info=document.createElement("div");
+    info.className="item-info";
+
+    const name=document.createElement("strong");
+    name.textContent=item.title;
+
+    const details=document.createElement("small");
+    details.textContent=(item.category||"Content")+" · "+(item.language||"Language not set");
+
+    info.append(name,details);
+
+    const actions=document.createElement("div");
+    actions.className="item-actions";
+
+    const status=document.createElement("span");
+    status.className="small-btn";
+    status.textContent=item.published===false?"Draft":"Published";
+
+    const toggle=document.createElement("button");
+    toggle.className="small-btn";
+    toggle.textContent=item.published===false?"Publish":"Unpublish";
+    toggle.onclick=()=>{
+      const all=getItems();
+      const found=all.find(i=>i.id===item.id);
+      if(found){
+        found.published=found.published===false;
+        saveItems(all);
+        render();
+      }
+    };
+
+    const del=document.createElement("button");
+    del.className="small-btn delete-btn";
+    del.textContent="Delete";
+    del.onclick=()=>{
+      if(confirm("Delete this content?")){
+        saveItems(getItems().filter(i=>i.id!==item.id));
+        render();
+      }
+    };
+
+    actions.append(status,toggle,del);
+    div.append(img,info,actions);
+    return div;
+  };
+
+  const recent=document.getElementById("recentList");
+  const list=document.getElementById("contentList");
+
+  recent.replaceChildren();
+  list.replaceChildren();
+
+  if(!items.length){
+    recent.innerHTML='<p class="empty">No content added yet.</p>';
+    list.innerHTML='<p class="empty">Your content library is empty.</p>';
+    return;
+  }
+
+  [...items].reverse().slice(0,4).forEach(i=>recent.append(makeItem(i)));
+  [...items].reverse().forEach(i=>list.append(makeItem(i)));
+}
+
+render();
 </script>
 </body>
 </html>

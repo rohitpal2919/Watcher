@@ -5,496 +5,557 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>WATCHER — Admin Dashboard</title>
+<title>WATCHER — Admin Control Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
   --bg:#07111f;
-  --panel:rgba(17,34,55,.78);
-  --panel2:#10243a;
+  --panel:#10243a;
   --cyan:#35e6e0;
   --blue:#397bff;
   --text:#f4f8ff;
   --muted:#91a5bd;
-  --border:rgba(255,255,255,.09);
-  --danger:#ff647c;
+  --border:rgba(255,255,255,.1);
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:
-    radial-gradient(ellipse at 10% 0%,rgba(24,125,170,.20),transparent 40%),
-    radial-gradient(ellipse at 90% 90%,rgba(52,80,190,.17),transparent 40%),
-    var(--bg);
   color:var(--text);
+  background:
+  radial-gradient(ellipse at 10% 0%,#12334b 0,transparent 42%),
+  radial-gradient(ellipse at 90% 90%,#17264c 0,transparent 40%),
+  var(--bg);
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
+.hidden{display:none!important}
 
-/* Sidebar */
-.sidebar{
-  width:245px;
-  padding:25px 17px;
-  background:rgba(7,18,32,.88);
-  border-right:1px solid var(--border);
+.login-wrap{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;
+  max-width:410px;
+  padding:32px;
+  background:rgba(16,36,58,.85);
+  border:1px solid var(--border);
+  border-radius:22px;
   backdrop-filter:blur(20px);
-  position:fixed;
-  inset:0 auto 0 0;
-  z-index:5;
+  box-shadow:0 25px 80px #0006;
 }
 .logo{
+  font-size:32px;
+  font-weight:900;
+  letter-spacing:5px;
+  color:var(--cyan);
+}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:2px}
+h1{font-size:23px;margin:30px 0 8px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+label{
+  display:block;
+  font-size:12px;
+  color:#b9c9da;
+  margin:17px 0 8px;
+}
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  color:white;
+  background:#091a2c;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{resize:vertical}
+button.primary{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:10px;
+  color:#061521;
+  font-weight:bold;
+  background:linear-gradient(100deg,var(--cyan),#65baff);
+}
+button.primary:disabled{opacity:.5;cursor:not-allowed}
+.message{font-size:13px;margin-top:14px;color:var(--cyan)}
+.error{color:#ff8495!important}
+
+.app{min-height:100vh}
+.sidebar{
+  width:235px;
+  position:fixed;
+  inset:0 auto 0 0;
+  padding:25px 17px;
+  background:rgba(7,18,32,.94);
+  border-right:1px solid var(--border);
+  z-index:5;
+}
+.brand{
   font-size:27px;
   font-weight:900;
   letter-spacing:4px;
-  margin:5px 12px 5px;
-  background:linear-gradient(90deg,#fff,var(--cyan));
-  -webkit-background-clip:text;
-  color:transparent;
+  color:var(--cyan);
+  margin:5px 10px;
 }
-.logo-sub{
-  color:var(--muted);
+.brand-sub{
   font-size:10px;
-  letter-spacing:3px;
-  margin:0 13px 40px;
+  letter-spacing:2px;
+  color:var(--muted);
+  margin:0 10px 35px;
 }
 .nav-label{
   color:#607991;
   font-size:10px;
   letter-spacing:2px;
-  margin:25px 12px 12px;
+  margin:20px 10px 10px;
 }
 .nav-btn{
-  display:flex;
-  align-items:center;
-  gap:13px;
   width:100%;
+  text-align:left;
   padding:14px;
   margin:5px 0;
   border:1px solid transparent;
-  border-radius:12px;
+  border-radius:11px;
   background:transparent;
-  color:#9db0c6;
-  text-align:left;
-  transition:.2s;
+  color:#a9bbcf;
 }
-.nav-btn:hover,.nav-btn.active{
-  background:linear-gradient(100deg,rgba(53,230,224,.15),rgba(57,123,255,.10));
-  border-color:rgba(53,230,224,.2);
+.nav-btn.active,.nav-btn:hover{
   color:var(--cyan);
+  background:#35e6e018;
+  border-color:#35e6e033;
 }
-.nav-icon{font-size:18px;width:22px}
 .sidebar-bottom{
   position:absolute;
-  bottom:25px;
+  bottom:22px;
   left:17px;
   right:17px;
-  padding:15px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--panel);
-  font-size:12px;
   color:var(--muted);
+  font-size:12px;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:12px;
 }
-.status-dot{
-  display:inline-block;
-  width:8px;height:8px;
-  background:var(--cyan);
-  border-radius:50%;
-  margin-right:7px;
-}
-
-/* Main */
 .main{
-  margin-left:245px;
-  width:calc(100% - 245px);
-  padding:30px 35px 100px;
+  margin-left:235px;
+  padding:28px 32px 80px;
 }
 .topbar{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:15px;
-  margin-bottom:35px;
+  gap:12px;
+  margin-bottom:32px;
 }
 .topbar small{color:var(--muted)}
-.topbar h1{font-size:25px;margin:5px 0}
-.admin-badge{
-  padding:10px 15px;
-  background:var(--panel);
+.topbar h2{margin:7px 0;font-size:24px}
+.logout{
   border:1px solid var(--border);
-  border-radius:30px;
-  font-size:12px;
-  color:var(--cyan);
+  background:var(--panel);
+  color:white;
+  border-radius:9px;
+  padding:10px 14px;
 }
 .section{display:none}
 .section.active{display:block}
-.heading{margin-bottom:24px}
-.heading h2{font-size:22px;margin:0 0 7px}
+.heading{margin-bottom:23px}
+.heading h2{margin:0 0 7px}
 .heading p{color:var(--muted);font-size:13px;margin:0}
-
-/* Stats */
 .stats{
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:17px;
-  margin-bottom:28px;
+  gap:15px;
+  margin-bottom:24px;
 }
-.stat{
-  background:linear-gradient(145deg,rgba(21,49,72,.85),rgba(12,27,46,.85));
+.stat,.card{
+  background:rgba(16,36,58,.78);
   border:1px solid var(--border);
-  padding:22px;
   border-radius:17px;
-  box-shadow:0 12px 35px rgba(0,0,0,.13);
-}
-.stat-icon{font-size:22px}
-.stat h3{font-size:30px;margin:16px 0 5px}
-.stat p{color:var(--muted);font-size:12px;margin:0}
-
-/* Cards */
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:24px;
-  margin-bottom:22px;
+  padding:21px;
   backdrop-filter:blur(15px);
 }
-.card h3{margin:0 0 20px;font-size:17px}
-.quick-actions{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
-}
-.action{
-  padding:20px;
-  border:1px solid var(--border);
-  background:rgba(255,255,255,.025);
-  border-radius:14px;
-  color:white;
-  text-align:left;
-}
-.action:hover{border-color:var(--cyan)}
-.action span{display:block;font-size:24px;margin-bottom:12px}
-.action strong{font-size:14px}
-.action p{font-size:12px;color:var(--muted);margin:7px 0 0}
-
-/* Form */
+.stat small{color:var(--muted)}
+.stat h3{font-size:30px;margin:13px 0 3px}
+.card{margin-bottom:20px}
+.card h3{margin:0 0 18px;font-size:17px}
 .form-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:0 18px;
+  gap:0 17px;
 }
-.field{margin-bottom:17px}
-.field.full{grid-column:1/-1}
-label{
-  display:block;
-  color:#b9c9da;
-  font-size:12px;
-  margin-bottom:9px;
-}
-input,select,textarea{
-  width:100%;
-  padding:14px;
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:10px;
-  outline:none;
-  background:#0b1a2c;
-  color:white;
-}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--cyan);
-  box-shadow:0 0 0 3px rgba(53,230,224,.08);
-}
-textarea{resize:vertical}
-.primary{
-  padding:14px 22px;
+.field{margin-bottom:15px}
+.full{grid-column:1/-1}
+.save-btn{
+  background:linear-gradient(100deg,var(--cyan),#65baff);
   border:0;
   border-radius:10px;
-  color:#061521;
-  background:linear-gradient(100deg,var(--cyan),#65baff);
+  padding:14px 20px;
   font-weight:bold;
+  color:#061521;
 }
-.primary:hover{filter:brightness(1.1)}
-.secondary{
-  padding:12px 17px;
+.cancel-btn{
+  padding:13px 17px;
   border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--panel2);
+  background:transparent;
   color:white;
+  border-radius:10px;
+  margin-left:8px;
 }
-#result{font-size:13px;color:var(--cyan);margin-top:15px}
-
-/* Content list */
 .content-item{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:12px;
   padding:13px 0;
   border-bottom:1px solid var(--border);
 }
 .poster{
-  width:53px;height:70px;
-  border-radius:8px;
-  background:#152b43;
+  width:48px;
+  height:65px;
   object-fit:cover;
+  border-radius:7px;
+  background:#19324a;
 }
 .item-info{flex:1;min-width:0}
-.item-info strong{display:block;font-size:13px}
+.item-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .item-info small{color:var(--muted);font-size:11px}
-.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
 .small-btn{
+  padding:8px 9px;
   border:1px solid var(--border);
-  border-radius:7px;
-  padding:8px 10px;
-  color:white;
   background:#142b43;
+  color:white;
+  border-radius:7px;
   font-size:11px;
 }
-.delete-btn{color:var(--danger)}
-.empty{color:var(--muted);font-size:13px;padding:20px 0}
-.mobile-menu{display:none}
-
-/* Responsive */
-@media(max-width:850px){
-  .sidebar{width:205px}
-  .main{margin-left:205px;width:calc(100% - 205px);padding:25px 20px}
-  .stats{grid-template-columns:1fr 1fr}
-}
-@media(max-width:600px){
+.delete{color:#ff8495}
+.empty{color:var(--muted);font-size:13px}
+@media(max-width:750px){
   .sidebar{
-    width:100%;
-    height:66px;
     top:auto;
     bottom:0;
-    padding:5px 8px;
-    border-right:0;
-    border-top:1px solid var(--border);
+    width:100%;
+    height:65px;
+    padding:5px;
     display:flex;
     justify-content:space-around;
     align-items:center;
-    background:rgba(7,18,32,.97);
+    border-right:0;
+    border-top:1px solid var(--border);
   }
-  .logo,.logo-sub,.nav-label,.sidebar-bottom{display:none}
+  .brand,.brand-sub,.nav-label,.sidebar-bottom{display:none}
   .nav-btn{
     width:auto;
-    flex-direction:column;
-    gap:3px;
-    padding:7px 9px;
-    margin:0;
-    font-size:10px;
     text-align:center;
+    padding:10px 9px;
+    font-size:11px;
   }
-  .nav-icon{font-size:18px}
-  .main{
-    margin:0;
-    width:100%;
-    padding:22px 15px 90px;
-  }
-  .topbar{margin-bottom:25px}
-  .topbar h1{font-size:21px}
-  .admin-badge{font-size:10px;padding:8px}
-  .stats{gap:10px}
+  .main{margin:0;padding:20px 14px 90px}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
   .stat{padding:16px}
   .stat h3{font-size:25px}
-  .card{padding:17px}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .quick-actions{grid-template-columns:1fr 1fr}
-  .content-item{gap:9px}
-  .item-actions{flex-direction:column}
+  .card{padding:16px}
+  .topbar h2{font-size:20px}
+  .content-item{gap:8px}
+  .actions{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-<div class="layout">
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">WATCHER</div>
+    <p class="subtitle">ADMIN CONTROL CENTER</p>
+    <h1>Welcome Back</h1>
+    <p class="muted">Sign in to manage your authorized content.</p>
+
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input id="email" type="email" required placeholder="Admin email">
+
+      <label>Password</label>
+      <input id="password" type="password" required placeholder="Your password">
+
+      <br><br>
+      <button class="primary" id="loginButton" type="submit">Secure Login →</button>
+    </form>
+    <p id="loginMessage" class="message"></p>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp" class="app hidden">
 
 <aside class="sidebar">
-  <div class="logo">WATCHER</div>
-  <div class="logo-sub">ADMIN CONTROL CENTER</div>
+  <div class="brand">WATCHER</div>
+  <div class="brand-sub">ADMIN CONTROL CENTER</div>
 
   <div class="nav-label">WORKSPACE</div>
 
-  <button class="nav-btn active" data-page="dashboard">
-    <span class="nav-icon">▦</span> Dashboard
-  </button>
-  <button class="nav-btn" data-page="add">
-    <span class="nav-icon">＋</span> Add Content
-  </button>
-  <button class="nav-btn" data-page="manage">
-    <span class="nav-icon">▤</span> Manage Content
-  </button>
+  <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+  <button class="nav-btn" data-page="add">＋ Add Content</button>
+  <button class="nav-btn" data-page="manage">▤ Manage Content</button>
 
-  <div class="sidebar-bottom">
-    <span class="status-dot"></span> WATCHER Admin Interface
-    <br><br>Design preview · Local storage
-  </div>
+  <div class="sidebar-bottom">● Secure admin session</div>
 </aside>
 
 <main class="main">
-
-<header class="topbar">
-  <div>
-    <small>WATCHER / ADMIN</small>
-    <h1 id="pageTitle">Dashboard</h1>
-  </div>
-  <div class="admin-badge">✦ ADMIN PANEL</div>
-</header>
-
-<!-- DASHBOARD -->
-<section class="section active" id="dashboard">
-  <div class="heading">
-    <h2>Welcome Back, Admin</h2>
-    <p>Manage your WATCHER content from one place.</p>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <span class="stat-icon">🎬</span>
-      <h3 id="totalCount">0</h3>
-      <p>Total Content</p>
+  <header class="topbar">
+    <div>
+      <small>WATCHER / ADMIN</small>
+      <h2 id="pageTitle">Dashboard</h2>
     </div>
-    <div class="stat">
-      <span class="stat-icon">🌐</span>
-      <h3 id="publishedCount">0</h3>
-      <p>Saved Content</p>
+    <button class="logout" id="logoutButton">Log out ↗</button>
+  </header>
+
+  <section id="dashboard" class="section active">
+    <div class="heading">
+      <h2>Welcome Back, Admin</h2>
+      <p>Manage your WATCHER content library.</p>
     </div>
-    <div class="stat">
-      <span class="stat-icon">📝</span>
-      <h3 id="draftCount">0</h3>
-      <p>Draft Content</p>
-    </div>
-  </div>
 
-  <div class="card">
-    <h3>Quick Actions</h3>
-    <div class="quick-actions">
-      <button class="action" onclick="showPage('add')">
-        <span>＋</span>
-        <strong>Add New Content</strong>
-        <p>Add a movie, anime or series.</p>
-      </button>
-      <button class="action" onclick="showPage('manage')">
-        <span>▤</span>
-        <strong>Manage Library</strong>
-        <p>View your saved content.</p>
-      </button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Recently Added</h3>
-    <div id="recentList"></div>
-  </div>
-</section>
-
-<!-- ADD CONTENT -->
-<section class="section" id="add">
-  <div class="heading">
-    <h2>Add New Content</h2>
-    <p>Enter details for content you own or are authorized to distribute.</p>
-  </div>
-
-  <div class="card">
-    <form id="contentForm">
-      <div class="form-grid">
-
-        <div class="field full">
-          <label>Content Title *</label>
-          <input id="title" required placeholder="Enter content title">
-        </div>
-
-        <div class="field">
-          <label>Category</label>
-          <select id="category">
-            <option>Movie</option>
-            <option>Anime</option>
-            <option>Web Series</option>
-            <option>Documentary</option>
-            <option>Short Film</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Language</label>
-          <input id="language" placeholder="Hindi, English...">
-        </div>
-
-        <div class="field full">
-          <label>Poster Image URL</label>
-          <input id="poster" type="url" placeholder="https://example.com/poster.jpg">
-        </div>
-
-        <div class="field full">
-          <label>Authorized Video URL</label>
-          <input id="video" type="url" placeholder="https://example.com/video">
-        </div>
-
-        <div class="field full">
-          <label>Description</label>
-          <textarea id="description" rows="4" placeholder="Write content description..."></textarea>
-        </div>
-
-        <div class="field full">
-          <label>Visibility</label>
-          <select id="visibility">
-            <option value="true">Published</option>
-            <option value="false">Draft</option>
-          </select>
-        </div>
-
+    <div class="stats">
+      <div class="stat">
+        <small>Total Content</small>
+        <h3 id="totalCount">0</h3>
       </div>
+      <div class="stat">
+        <small>Published</small>
+        <h3 id="publishedCount">0</h3>
+      </div>
+      <div class="stat">
+        <small>Drafts</small>
+        <h3 id="draftCount">0</h3>
+      </div>
+    </div>
 
-      <button class="primary" type="submit">Save Content Details →</button>
-      <p id="result"></p>
-    </form>
-  </div>
-</section>
+    <div class="card">
+      <h3>Recently Added</h3>
+      <div id="recentList"><p class="empty">Loading...</p></div>
+    </div>
+  </section>
 
-<!-- MANAGE CONTENT -->
-<section class="section" id="manage">
-  <div class="heading">
-    <h2>Manage Content</h2>
-    <p>Review and manage your saved content.</p>
-  </div>
+  <section id="add" class="section">
+    <div class="heading">
+      <h2 id="formHeading">Add New Content</h2>
+      <p>Add details for content you own or are authorized to distribute.</p>
+    </div>
 
-  <div class="card">
-    <h3>Your Content Library</h3>
-    <div id="contentList"></div>
-  </div>
-</section>
+    <div class="card">
+      <form id="contentForm">
+        <input type="hidden" id="contentId">
 
+        <div class="form-grid">
+          <div class="field full">
+            <label>Content Title *</label>
+            <input id="title" required placeholder="Enter title">
+          </div>
+
+          <div class="field">
+            <label>Category</label>
+            <select id="category">
+              <option>Movie</option>
+              <option>Anime</option>
+              <option>Web Series</option>
+              <option>Documentary</option>
+              <option>Short Film</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Language</label>
+            <input id="language" placeholder="Hindi, English...">
+          </div>
+
+          <div class="field full">
+            <label>Poster Image URL</label>
+            <input id="poster" type="url" placeholder="https://...">
+          </div>
+
+          <div class="field full">
+            <label>Authorized Video URL</label>
+            <input id="video" type="url" placeholder="https://...">
+          </div>
+
+          <div class="field full">
+            <label>Description</label>
+            <textarea id="description" rows="4" placeholder="Content description"></textarea>
+          </div>
+
+          <div class="field full">
+            <label>Visibility</label>
+            <select id="visibility">
+              <option value="true">Published</option>
+              <option value="false">Draft</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="save-btn" id="saveButton" type="submit">Save Content →</button>
+        <button class="cancel-btn hidden" id="cancelEdit" type="button">Cancel Edit</button>
+        <p id="formMessage" class="message"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="manage" class="section">
+    <div class="heading">
+      <h2>Manage Content</h2>
+      <p>Edit, publish or remove your content.</p>
+    </div>
+    <div class="card">
+      <h3>Your Content Library</h3>
+      <div id="contentList"><p class="empty">Loading...</p></div>
+    </div>
+  </section>
 </main>
 </div>
 
 <script>
+/* =====================================
+   WATCHER SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://jbltcwycxhmwdurgqgdn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_k-pkrJUOIM8EIoCCW07kYA_EttUIycH";
+const ADMIN_UID = "9e1b88de-656c-4bc1-84c7-09b6e05d019c";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentSession = null;
+let contentItems = [];
+
+const $ = id => document.getElementById(id);
+
 const pages = {
   dashboard:"Dashboard",
   add:"Add Content",
   manage:"Manage Content"
 };
 
-function getItems(){
-  return JSON.parse(localStorage.getItem("watcherContent") || "[]");
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+function showLogin(message=""){
+  $("adminApp").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginMessage").textContent=message;
 }
 
-function saveItems(items){
-  localStorage.setItem("watcherContent",JSON.stringify(items));
+function showAdmin(){
+  $("loginScreen").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
 }
+
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+    showLogin(error.message);
+    return;
+  }
+
+  currentSession=data.session;
+
+  if(currentSession){
+    if(currentSession.user.id!==ADMIN_UID){
+      await db.auth.signOut();
+      showLogin("This account is not authorized as admin.");
+      return;
+    }
+
+    showAdmin();
+    await loadContent();
+  }else{
+    showLogin();
+  }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const button=$("loginButton");
+  const message=$("loginMessage");
+
+  button.disabled=true;
+  button.textContent="Signing in...";
+  message.textContent="";
+
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  button.disabled=false;
+  button.textContent="Secure Login →";
+
+  if(error){
+    message.textContent=error.message;
+    message.classList.add("error");
+    return;
+  }
+
+  if(data.user.id!==ADMIN_UID){
+    await db.auth.signOut();
+    message.textContent="Unauthorized admin account.";
+    message.classList.add("error");
+    return;
+  }
+
+  currentSession=data.session;
+  showAdmin();
+  await loadContent();
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentSession=null;
+  contentItems=[];
+  showLogin("You have been logged out.");
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    currentSession=null;
+    showLogin();
+  }
+});
+
+/* =====================================
+   NAVIGATION
+===================================== */
 
 function showPage(page){
-  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-  document.getElementById(page).classList.add("active");
+  document.querySelectorAll(".section").forEach(s=>{
+    s.classList.remove("active");
+  });
+
+  $(page).classList.add("active");
 
   document.querySelectorAll(".nav-btn").forEach(b=>{
     b.classList.toggle("active",b.dataset.page===page);
   });
 
-  document.getElementById("pageTitle").textContent=pages[page];
-  render();
+  $("pageTitle").textContent=pages[page];
+  renderContent();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -502,716 +563,250 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
 
-document.getElementById("contentForm").addEventListener("submit",function(e){
-  e.preventDefault();
+/* =====================================
+   DATABASE
+===================================== */
 
-  const items=getItems();
+async function loadContent(){
+  $("contentList").textContent="Loading...";
+  $("recentList").textContent="Loading...";
 
-  items.push({
-    id:Date.now(),
-    title:document.getElementById("title").value.trim(),
-    category:document.getElementById("category").value,
-    language:document.getElementById("language").value.trim(),
-    poster:document.getElementById("poster").value.trim(),
-    video:document.getElementById("video").value.trim(),
-    description:document.getElementById("description").value.trim(),
-    published:document.getElementById("visibility").value==="true"
-  });
+  const {data,error}=await db
+    .from("Watcher_content")
+    .select("*")
+    .order("created_at",{ascending:false});
 
-  saveItems(items);
-  this.reset();
-  document.getElementById("result").textContent="✓ Content details saved in this browser.";
-  render();
-});
-
-function render(){
-  const items=getItems();
-
-  document.getElementById("totalCount").textContent=items.length;
-  document.getElementById("publishedCount").textContent=items.filter(i=>i.published!==false).length;
-  document.getElementById("draftCount").textContent=items.filter(i=>i.published===false).length;
-
-  const makeItem=(item)=>{
-    const div=document.createElement("div");
-    div.className="content-item";
-
-    const img=document.createElement("img");
-    img.className="poster";
-    img.src=item.poster||"";
-    img.alt="";
-    img.onerror=()=>{img.style.visibility="hidden"};
-
-    const info=document.createElement("div");
-    info.className="item-info";
-
-    const name=document.createElement("strong");
-    name.textContent=item.title;
-
-    const details=document.createElement("small");
-    details.textContent=(item.category||"Content")+" · "+(item.language||"Language not set");
-
-    info.append(name,details);
-
-    const actions=document.createElement("div");
-    actions.className="item-actions";
-
-    const status=document.createElement("span");
-    status.className="small-btn";
-    status.textContent=item.published===false?"Draft":"Published";
-
-    const toggle=document.createElement("button");
-    toggle.className="small-btn";
-    toggle.textContent=item.published===false?"Publish":"Unpublish";
-    toggle.onclick=()=>{
-      const all=getItems();
-      const found=all.find(i=>i.id===item.id);
-      if(found){
-        found.published=found.published===false;
-        saveItems(all);
-        render();
-      }
-    };
-
-    const del=document.createElement("button");
-    del.className="small-btn delete-btn";
-    del.textContent="Delete";
-    del.onclick=()=>{
-      if(confirm("Delete this content?")){
-        saveItems(getItems().filter(i=>i.id!==item.id));
-        render();
-      }
-    };
-
-    actions.append(status,toggle,del);
-    div.append(img,info,actions);
-    return div;
-  };
-
-  const recent=document.getElementById("recentList");
-  const list=document.getElementById("contentList");
-
-  recent.replaceChildren();
-  list.replaceChildren();
-
-  if(!items.length){
-    recent.innerHTML='<p class="empty">No content added yet.</p>';
-    list.innerHTML='<p class="empty">Your content library is empty.</p>';
+  if(error){
+    $("contentList").textContent="Database error: "+error.message;
+    $("recentList").textContent="Could not load content.";
     return;
   }
 
-  [...items].reverse().slice(0,4).forEach(i=>recent.append(makeItem(i)));
-  [...items].reverse().forEach(i=>list.append(makeItem(i)));
+  contentItems=data||[];
+  renderContent();
 }
 
-render();
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<title>WATCHER — Admin Dashboard</title>
-
-<style>
-:root{
-  --bg:#07111f;
-  --panel:rgba(17,34,55,.78);
-  --panel2:#10243a;
-  --cyan:#35e6e0;
-  --blue:#397bff;
-  --text:#f4f8ff;
-  --muted:#91a5bd;
-  --border:rgba(255,255,255,.09);
-  --danger:#ff647c;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at 10% 0%,rgba(24,125,170,.20),transparent 40%),
-    radial-gradient(ellipse at 90% 90%,rgba(52,80,190,.17),transparent 40%),
-    var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-
-/* Sidebar */
-.sidebar{
-  width:245px;
-  padding:25px 17px;
-  background:rgba(7,18,32,.88);
-  border-right:1px solid var(--border);
-  backdrop-filter:blur(20px);
-  position:fixed;
-  inset:0 auto 0 0;
-  z-index:5;
-}
-.logo{
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:4px;
-  margin:5px 12px 5px;
-  background:linear-gradient(90deg,#fff,var(--cyan));
-  -webkit-background-clip:text;
-  color:transparent;
-}
-.logo-sub{
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:3px;
-  margin:0 13px 40px;
-}
-.nav-label{
-  color:#607991;
-  font-size:10px;
-  letter-spacing:2px;
-  margin:25px 12px 12px;
-}
-.nav-btn{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  width:100%;
-  padding:14px;
-  margin:5px 0;
-  border:1px solid transparent;
-  border-radius:12px;
-  background:transparent;
-  color:#9db0c6;
-  text-align:left;
-  transition:.2s;
-}
-.nav-btn:hover,.nav-btn.active{
-  background:linear-gradient(100deg,rgba(53,230,224,.15),rgba(57,123,255,.10));
-  border-color:rgba(53,230,224,.2);
-  color:var(--cyan);
-}
-.nav-icon{font-size:18px;width:22px}
-.sidebar-bottom{
-  position:absolute;
-  bottom:25px;
-  left:17px;
-  right:17px;
-  padding:15px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--panel);
-  font-size:12px;
-  color:var(--muted);
-}
-.status-dot{
-  display:inline-block;
-  width:8px;height:8px;
-  background:var(--cyan);
-  border-radius:50%;
-  margin-right:7px;
-}
-
-/* Main */
-.main{
-  margin-left:245px;
-  width:calc(100% - 245px);
-  padding:30px 35px 100px;
-}
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin-bottom:35px;
-}
-.topbar small{color:var(--muted)}
-.topbar h1{font-size:25px;margin:5px 0}
-.admin-badge{
-  padding:10px 15px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:30px;
-  font-size:12px;
-  color:var(--cyan);
-}
-.section{display:none}
-.section.active{display:block}
-.heading{margin-bottom:24px}
-.heading h2{font-size:22px;margin:0 0 7px}
-.heading p{color:var(--muted);font-size:13px;margin:0}
-
-/* Stats */
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:17px;
-  margin-bottom:28px;
-}
-.stat{
-  background:linear-gradient(145deg,rgba(21,49,72,.85),rgba(12,27,46,.85));
-  border:1px solid var(--border);
-  padding:22px;
-  border-radius:17px;
-  box-shadow:0 12px 35px rgba(0,0,0,.13);
-}
-.stat-icon{font-size:22px}
-.stat h3{font-size:30px;margin:16px 0 5px}
-.stat p{color:var(--muted);font-size:12px;margin:0}
-
-/* Cards */
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:24px;
-  margin-bottom:22px;
-  backdrop-filter:blur(15px);
-}
-.card h3{margin:0 0 20px;font-size:17px}
-.quick-actions{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
-}
-.action{
-  padding:20px;
-  border:1px solid var(--border);
-  background:rgba(255,255,255,.025);
-  border-radius:14px;
-  color:white;
-  text-align:left;
-}
-.action:hover{border-color:var(--cyan)}
-.action span{display:block;font-size:24px;margin-bottom:12px}
-.action strong{font-size:14px}
-.action p{font-size:12px;color:var(--muted);margin:7px 0 0}
-
-/* Form */
-.form-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:0 18px;
-}
-.field{margin-bottom:17px}
-.field.full{grid-column:1/-1}
-label{
-  display:block;
-  color:#b9c9da;
-  font-size:12px;
-  margin-bottom:9px;
-}
-input,select,textarea{
-  width:100%;
-  padding:14px;
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:10px;
-  outline:none;
-  background:#0b1a2c;
-  color:white;
-}
-input:focus,select:focus,textarea:focus{
-  border-color:var(--cyan);
-  box-shadow:0 0 0 3px rgba(53,230,224,.08);
-}
-textarea{resize:vertical}
-.primary{
-  padding:14px 22px;
-  border:0;
-  border-radius:10px;
-  color:#061521;
-  background:linear-gradient(100deg,var(--cyan),#65baff);
-  font-weight:bold;
-}
-.primary:hover{filter:brightness(1.1)}
-.secondary{
-  padding:12px 17px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:var(--panel2);
-  color:white;
-}
-#result{font-size:13px;color:var(--cyan);margin-top:15px}
-
-/* Content list */
-.content-item{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-}
-.poster{
-  width:53px;height:70px;
-  border-radius:8px;
-  background:#152b43;
-  object-fit:cover;
-}
-.item-info{flex:1;min-width:0}
-.item-info strong{display:block;font-size:13px}
-.item-info small{color:var(--muted);font-size:11px}
-.item-actions{display:flex;gap:7px;flex-wrap:wrap}
-.small-btn{
-  border:1px solid var(--border);
-  border-radius:7px;
-  padding:8px 10px;
-  color:white;
-  background:#142b43;
-  font-size:11px;
-}
-.delete-btn{color:var(--danger)}
-.empty{color:var(--muted);font-size:13px;padding:20px 0}
-.mobile-menu{display:none}
-
-/* Responsive */
-@media(max-width:850px){
-  .sidebar{width:205px}
-  .main{margin-left:205px;width:calc(100% - 205px);padding:25px 20px}
-  .stats{grid-template-columns:1fr 1fr}
-}
-@media(max-width:600px){
-  .sidebar{
-    width:100%;
-    height:66px;
-    top:auto;
-    bottom:0;
-    padding:5px 8px;
-    border-right:0;
-    border-top:1px solid var(--border);
-    display:flex;
-    justify-content:space-around;
-    align-items:center;
-    background:rgba(7,18,32,.97);
-  }
-  .logo,.logo-sub,.nav-label,.sidebar-bottom{display:none}
-  .nav-btn{
-    width:auto;
-    flex-direction:column;
-    gap:3px;
-    padding:7px 9px;
-    margin:0;
-    font-size:10px;
-    text-align:center;
-  }
-  .nav-icon{font-size:18px}
-  .main{
-    margin:0;
-    width:100%;
-    padding:22px 15px 90px;
-  }
-  .topbar{margin-bottom:25px}
-  .topbar h1{font-size:21px}
-  .admin-badge{font-size:10px;padding:8px}
-  .stats{gap:10px}
-  .stat{padding:16px}
-  .stat h3{font-size:25px}
-  .card{padding:17px}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .quick-actions{grid-template-columns:1fr 1fr}
-  .content-item{gap:9px}
-  .item-actions{flex-direction:column}
-}
-</style>
-</head>
-
-<body>
-<div class="layout">
-
-<aside class="sidebar">
-  <div class="logo">WATCHER</div>
-  <div class="logo-sub">ADMIN CONTROL CENTER</div>
-
-  <div class="nav-label">WORKSPACE</div>
-
-  <button class="nav-btn active" data-page="dashboard">
-    <span class="nav-icon">▦</span> Dashboard
-  </button>
-  <button class="nav-btn" data-page="add">
-    <span class="nav-icon">＋</span> Add Content
-  </button>
-  <button class="nav-btn" data-page="manage">
-    <span class="nav-icon">▤</span> Manage Content
-  </button>
-
-  <div class="sidebar-bottom">
-    <span class="status-dot"></span> WATCHER Admin Interface
-    <br><br>Design preview · Local storage
-  </div>
-</aside>
-
-<main class="main">
-
-<header class="topbar">
-  <div>
-    <small>WATCHER / ADMIN</small>
-    <h1 id="pageTitle">Dashboard</h1>
-  </div>
-  <div class="admin-badge">✦ ADMIN PANEL</div>
-</header>
-
-<!-- DASHBOARD -->
-<section class="section active" id="dashboard">
-  <div class="heading">
-    <h2>Welcome Back, Admin</h2>
-    <p>Manage your WATCHER content from one place.</p>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <span class="stat-icon">🎬</span>
-      <h3 id="totalCount">0</h3>
-      <p>Total Content</p>
-    </div>
-    <div class="stat">
-      <span class="stat-icon">🌐</span>
-      <h3 id="publishedCount">0</h3>
-      <p>Saved Content</p>
-    </div>
-    <div class="stat">
-      <span class="stat-icon">📝</span>
-      <h3 id="draftCount">0</h3>
-      <p>Draft Content</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Quick Actions</h3>
-    <div class="quick-actions">
-      <button class="action" onclick="showPage('add')">
-        <span>＋</span>
-        <strong>Add New Content</strong>
-        <p>Add a movie, anime or series.</p>
-      </button>
-      <button class="action" onclick="showPage('manage')">
-        <span>▤</span>
-        <strong>Manage Library</strong>
-        <p>View your saved content.</p>
-      </button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Recently Added</h3>
-    <div id="recentList"></div>
-  </div>
-</section>
-
-<!-- ADD CONTENT -->
-<section class="section" id="add">
-  <div class="heading">
-    <h2>Add New Content</h2>
-    <p>Enter details for content you own or are authorized to distribute.</p>
-  </div>
-
-  <div class="card">
-    <form id="contentForm">
-      <div class="form-grid">
-
-        <div class="field full">
-          <label>Content Title *</label>
-          <input id="title" required placeholder="Enter content title">
-        </div>
-
-        <div class="field">
-          <label>Category</label>
-          <select id="category">
-            <option>Movie</option>
-            <option>Anime</option>
-            <option>Web Series</option>
-            <option>Documentary</option>
-            <option>Short Film</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Language</label>
-          <input id="language" placeholder="Hindi, English...">
-        </div>
-
-        <div class="field full">
-          <label>Poster Image URL</label>
-          <input id="poster" type="url" placeholder="https://example.com/poster.jpg">
-        </div>
-
-        <div class="field full">
-          <label>Authorized Video URL</label>
-          <input id="video" type="url" placeholder="https://example.com/video">
-        </div>
-
-        <div class="field full">
-          <label>Description</label>
-          <textarea id="description" rows="4" placeholder="Write content description..."></textarea>
-        </div>
-
-        <div class="field full">
-          <label>Visibility</label>
-          <select id="visibility">
-            <option value="true">Published</option>
-            <option value="false">Draft</option>
-          </select>
-        </div>
-
-      </div>
-
-      <button class="primary" type="submit">Save Content Details →</button>
-      <p id="result"></p>
-    </form>
-  </div>
-</section>
-
-<!-- MANAGE CONTENT -->
-<section class="section" id="manage">
-  <div class="heading">
-    <h2>Manage Content</h2>
-    <p>Review and manage your saved content.</p>
-  </div>
-
-  <div class="card">
-    <h3>Your Content Library</h3>
-    <div id="contentList"></div>
-  </div>
-</section>
-
-</main>
-</div>
-
-<script>
-const pages = {
-  dashboard:"Dashboard",
-  add:"Add Content",
-  manage:"Manage Content"
-};
-
-function getItems(){
-  return JSON.parse(localStorage.getItem("watcherContent") || "[]");
-}
-
-function saveItems(items){
-  localStorage.setItem("watcherContent",JSON.stringify(items));
-}
-
-function showPage(page){
-  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-  document.getElementById(page).classList.add("active");
-
-  document.querySelectorAll(".nav-btn").forEach(b=>{
-    b.classList.toggle("active",b.dataset.page===page);
-  });
-
-  document.getElementById("pageTitle").textContent=pages[page];
-  render();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>showPage(btn.dataset.page));
-});
-
-document.getElementById("contentForm").addEventListener("submit",function(e){
+async function saveContent(e){
   e.preventDefault();
 
-  const items=getItems();
+  const button=$("saveButton");
+  const message=$("formMessage");
 
-  items.push({
-    id:Date.now(),
-    title:document.getElementById("title").value.trim(),
-    category:document.getElementById("category").value,
-    language:document.getElementById("language").value.trim(),
-    poster:document.getElementById("poster").value.trim(),
-    video:document.getElementById("video").value.trim(),
-    description:document.getElementById("description").value.trim(),
-    published:document.getElementById("visibility").value==="true"
-  });
+  button.disabled=true;
+  button.textContent="Saving...";
+  message.textContent="";
 
-  saveItems(items);
-  this.reset();
-  document.getElementById("result").textContent="✓ Content details saved in this browser.";
-  render();
-});
-
-function render(){
-  const items=getItems();
-
-  document.getElementById("totalCount").textContent=items.length;
-  document.getElementById("publishedCount").textContent=items.filter(i=>i.published!==false).length;
-  document.getElementById("draftCount").textContent=items.filter(i=>i.published===false).length;
-
-  const makeItem=(item)=>{
-    const div=document.createElement("div");
-    div.className="content-item";
-
-    const img=document.createElement("img");
-    img.className="poster";
-    img.src=item.poster||"";
-    img.alt="";
-    img.onerror=()=>{img.style.visibility="hidden"};
-
-    const info=document.createElement("div");
-    info.className="item-info";
-
-    const name=document.createElement("strong");
-    name.textContent=item.title;
-
-    const details=document.createElement("small");
-    details.textContent=(item.category||"Content")+" · "+(item.language||"Language not set");
-
-    info.append(name,details);
-
-    const actions=document.createElement("div");
-    actions.className="item-actions";
-
-    const status=document.createElement("span");
-    status.className="small-btn";
-    status.textContent=item.published===false?"Draft":"Published";
-
-    const toggle=document.createElement("button");
-    toggle.className="small-btn";
-    toggle.textContent=item.published===false?"Publish":"Unpublish";
-    toggle.onclick=()=>{
-      const all=getItems();
-      const found=all.find(i=>i.id===item.id);
-      if(found){
-        found.published=found.published===false;
-        saveItems(all);
-        render();
-      }
-    };
-
-    const del=document.createElement("button");
-    del.className="small-btn delete-btn";
-    del.textContent="Delete";
-    del.onclick=()=>{
-      if(confirm("Delete this content?")){
-        saveItems(getItems().filter(i=>i.id!==item.id));
-        render();
-      }
-    };
-
-    actions.append(status,toggle,del);
-    div.append(img,info,actions);
-    return div;
+  const record={
+    title:$("title").value.trim(),
+    category:$("category").value,
+    language:$("language").value.trim(),
+    poster_url:$("poster").value.trim()||null,
+    video_url:$("video").value.trim()||null,
+    description:$("description").value.trim(),
+    is_published:$("visibility").value==="true"
   };
 
-  const recent=document.getElementById("recentList");
-  const list=document.getElementById("contentList");
+  const id=$("contentId").value;
 
-  recent.replaceChildren();
-  list.replaceChildren();
+  let result;
 
-  if(!items.length){
-    recent.innerHTML='<p class="empty">No content added yet.</p>';
-    list.innerHTML='<p class="empty">Your content library is empty.</p>';
+  if(id){
+    result=await db
+      .from("Watcher_content")
+      .update(record)
+      .eq("id",id);
+  }else{
+    result=await db
+      .from("Watcher_content")
+      .insert(record);
+  }
+
+  button.disabled=false;
+  button.textContent=id?"Update Content →":"Save Content →";
+
+  if(result.error){
+    message.textContent="Error: "+result.error.message;
+    message.classList.add("error");
     return;
   }
 
-  [...items].reverse().slice(0,4).forEach(i=>recent.append(makeItem(i)));
-  [...items].reverse().forEach(i=>list.append(makeItem(i)));
+  message.classList.remove("error");
+  message.textContent="✓ Content saved successfully.";
+
+  resetForm();
+  await loadContent();
 }
 
-render();
+$("contentForm").addEventListener("submit",saveContent);
+
+/* =====================================
+   EDIT CONTENT
+===================================== */
+
+function editContent(id){
+  const item=contentItems.find(x=>String(x.id)===String(id));
+  if(!item)return;
+
+  $("contentId").value=item.id;
+  $("title").value=item.title||"";
+  $("category").value=item.category||"Movie";
+  $("language").value=item.language||"";
+  $("poster").value=item.poster_url||"";
+  $("video").value=item.video_url||"";
+  $("description").value=item.description||"";
+  $("visibility").value=String(item.is_published);
+
+  $("formHeading").textContent="Edit Content";
+  $("saveButton").textContent="Update Content →";
+  $("cancelEdit").classList.remove("hidden");
+
+  showPage("add");
+}
+
+function resetForm(){
+  $("contentForm").reset();
+  $("contentId").value="";
+  $("formHeading").textContent="Add New Content";
+  $("saveButton").textContent="Save Content →";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click",()=>{
+  resetForm();
+  $("formMessage").textContent="";
+});
+
+/* =====================================
+   PUBLISH / UNPUBLISH
+===================================== */
+
+async function togglePublish(id){
+  const item=contentItems.find(x=>String(x.id)===String(id));
+  if(!item)return;
+
+  const {error}=await db
+    .from("Watcher_content")
+    .update({is_published:!item.is_published})
+    .eq("id",id);
+
+  if(error){
+    alert("Update failed: "+error.message);
+    return;
+  }
+
+  await loadContent();
+}
+
+/* =====================================
+   DELETE CONTENT
+===================================== */
+
+async function deleteContent(id){
+  if(!confirm("Are you sure you want to delete this content?"))return;
+
+  const {error}=await db
+    .from("Watcher_content")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert("Delete failed: "+error.message);
+    return;
+  }
+
+  await loadContent();
+}
+
+/* =====================================
+   CONTENT DISPLAY
+===================================== */
+
+function createContentItem(item){
+  const row=document.createElement("div");
+  row.className="content-item";
+
+  const img=document.createElement("img");
+  img.className="poster";
+  img.alt="Poster";
+  img.src=item.poster_url||"";
+  img.onerror=()=>{img.style.visibility="hidden"};
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const title=document.createElement("strong");
+  title.textContent=item.title||"Untitled";
+
+  const details=document.createElement("small");
+  details.textContent=(item.category||"Content")+" · "+
+    (item.language||"Language not set")+" · "+
+    (item.is_published?"Published":"Draft");
+
+  info.append(title,details);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="small-btn";
+  edit.textContent="Edit";
+  edit.onclick=()=>editContent(item.id);
+
+  const publish=document.createElement("button");
+  publish.className="small-btn";
+  publish.textContent=item.is_published?"Unpublish":"Publish";
+  publish.onclick=()=>togglePublish(item.id);
+
+  const del=document.createElement("button");
+  del.className="small-btn delete";
+  del.textContent="Delete";
+  del.onclick=()=>deleteContent(item.id);
+
+  actions.append(edit,publish,del);
+  row.append(img,info,actions);
+
+  return row;
+}
+
+function renderContent(){
+  $("totalCount").textContent=contentItems.length;
+  $("publishedCount").textContent=
+    contentItems.filter(x=>x.is_published).length;
+  $("draftCount").textContent=
+    contentItems.filter(x=>!x.is_published).length;
+
+  const list=$("contentList");
+  const recent=$("recentList");
+
+  list.replaceChildren();
+  recent.replaceChildren();
+
+  if(!contentItems.length){
+    list.textContent="No content added yet.";
+    list.className="empty";
+    recent.textContent="Your library is empty.";
+    recent.className="empty";
+    return;
+  }
+
+  list.className="";
+  recent.className="";
+
+  contentItems.forEach(item=>{
+    list.append(createContentItem(item));
+  });
+
+  contentItems.slice(0,4).forEach(item=>{
+    recent.append(createContentItem(item));
+  });
+}
+
+/* =====================================
+   START
+===================================== */
+
+checkSession();
 </script>
+
 </body>
 </html>

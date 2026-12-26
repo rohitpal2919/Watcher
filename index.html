@@ -3,422 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07111f">
-<title>WATCHER — Stream Your World</title>
+<meta name="theme-color" content="#080b16">
+<title>WATCHER — Discover Your World</title>
 
 <style>
 :root {
-  --bg: #07111f;
-  --cyan: #35e6e0;
-  --blue: #397bff;
-  --purple: #9b65ff;
-  --pink: #ff54c8;
-  --white: #f4f7ff;
-  --muted: #aab6ce;
-  --glass: rgba(15, 29, 52, .68);
+  --bg:#080b16;
+  --panel:#111729;
+  --text:#f7f8ff;
+  --muted:#9ba5bb;
+  --cyan:#42e8df;
+  --purple:#9b70ff;
+  --pink:#ff62bb;
+  --radius:22px;
 }
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-  min-height: 100vh;
-  padding-bottom: 115px;
-  color: var(--white);
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
   background:
-    radial-gradient(ellipse at 5% 5%, rgba(53,230,224,.17), transparent 32%),
-    radial-gradient(ellipse at 95% 12%, rgba(155,101,255,.19), transparent 35%),
-    radial-gradient(ellipse at 55% 85%, rgba(255,84,200,.10), transparent 38%),
+    radial-gradient(ellipse at 10% 0%,#18294b 0%,transparent 40%),
+    radial-gradient(ellipse at 90% 35%,#25153e 0%,transparent 38%),
     var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+  padding-bottom:110px;
 }
-
-/* HEADER */
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 17px 5%;
-  background: rgba(7,17,31,.76);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-bottom: 1px solid rgba(255,255,255,.07);
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+header{
+  height:76px;padding:0 6%;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:20;
+  background:#080b16c9;backdrop-filter:blur(18px);
+  border-bottom:1px solid #ffffff12;
 }
-
-.logo {
-  font-size: 27px;
-  font-weight: 900;
-  letter-spacing: 3px;
-  background: linear-gradient(100deg,var(--cyan),var(--blue),var(--purple),var(--pink));
-  -webkit-background-clip: text;
-  color: transparent;
+.logo{font-size:27px;font-weight:900;letter-spacing:3px}
+.logo span{color:var(--cyan)}
+.header-right{display:flex;align-items:center;gap:12px}
+.icon-btn{
+  width:42px;height:42px;border-radius:50%;
+  color:white;background:#ffffff12;font-size:19px;
 }
-
-.header-search {
-  padding: 11px 16px;
-  width: 190px;
-  border-radius: 25px;
-  outline: none;
-  color: white;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.13);
+.page{display:none;animation:appear .35s ease}
+.page.active{display:block}
+@keyframes appear{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
 }
+main{max-width:1400px;margin:auto;padding:25px 6%}
 
-.header-search::placeholder { color: #aab6ce; }
-
-/* PAGES */
-
-.page {
-  display: none;
-  animation: pageIn .45s ease both;
+/* HOME HERO */
+.hero{
+  min-height:440px;border-radius:30px;overflow:hidden;
+  position:relative;display:flex;align-items:end;
+  padding:55px;background:#171d36;
+  isolation:isolate;
 }
-
-.page.active { display: block; }
-
-@keyframes pageIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#080b16 0%,#080b16c9 42%,transparent 100%),
+  linear-gradient(0deg,#080b16b0,transparent 70%);
 }
-
-/* HERO */
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  min-height: 350px;
-  margin: 28px 5%;
-  padding: 55px 6%;
-  display: flex;
-  align-items: center;
-  border-radius: 27px;
-  border: 1px solid rgba(255,255,255,.13);
-  background:
-    radial-gradient(circle at 85% 30%,rgba(53,230,224,.38),transparent 30%),
-    radial-gradient(circle at 75% 90%,rgba(255,84,200,.25),transparent 38%),
-    linear-gradient(110deg,#0b1a32,#182b52,#31204c);
-  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+.hero-art{
+  position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(125deg,#172a54,#583b8d,#bd518c);
+  transition:background .6s ease;
 }
-
-.hero-content { max-width: 580px; position: relative; z-index: 1; }
-
-.eyebrow {
-  color: var(--cyan);
-  letter-spacing: 4px;
-  font-size: 12px;
-  font-weight: bold;
+.hero-content{max-width:600px}
+.eyebrow{
+  color:var(--cyan);font-size:12px;font-weight:bold;
+  letter-spacing:3px;margin-bottom:15px;
 }
-
-.hero h1 {
-  font-size: clamp(38px,7vw,68px);
-  line-height: 1.05;
-  margin: 18px 0;
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin-bottom:17px}
+.hero p{color:#d0d5e4;line-height:1.7;max-width:500px}
+.hero-actions{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
+.primary,.secondary{
+  padding:14px 23px;border-radius:30px;font-weight:bold;
 }
-
-.hero p {
-  color: #c4d0e4;
-  line-height: 1.7;
-  max-width: 480px;
+.primary{background:var(--cyan);color:#07111b}
+.secondary{background:#ffffff20;color:white;border:1px solid #ffffff30}
+.slider-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:42px;height:42px;border-radius:50%;
+  background:#ffffff20;color:white;font-size:22px;
 }
-
-.primary-button {
-  display: inline-block;
-  margin-top: 23px;
-  padding: 14px 25px;
-  border-radius: 30px;
-  background: linear-gradient(100deg,var(--cyan),var(--blue),var(--purple));
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
-  box-shadow: 0 5px 25px rgba(53,230,224,.22);
-}
+.prev{left:16px}.next{right:16px}
+.dots{position:absolute;bottom:20px;right:30px;display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:20px;background:#ffffff65}
+.dot.active{width:25px;background:var(--cyan)}
 
 /* SECTIONS */
-
-section { padding: 18px 5% 28px; }
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 19px;
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:38px 0 18px;gap:12px;
 }
-
-.section-heading h2 { font-size: 22px; }
-
-.section-heading span {
-  color: var(--cyan);
-  font-size: 12px;
-  letter-spacing: 1px;
+.section-head h2{font-size:23px}
+.muted{color:var(--muted);font-size:13px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:3px 0 15px}
+.chip{
+  white-space:nowrap;padding:10px 18px;border-radius:25px;
+  background:#ffffff0d;border:1px solid #ffffff16;color:#dce1ee;
 }
-
-/* CATEGORY BUTTONS */
-
-.categories {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 5px 0 18px;
+.chip.active{background:var(--cyan);color:#07111b;font-weight:bold}
+.grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
 }
-
-.categories::-webkit-scrollbar { display: none; }
-
-.chip {
-  flex: none;
-  padding: 10px 18px;
-  border-radius: 25px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: rgba(255,255,255,.06);
-  color: #dce5f8;
-  cursor: pointer;
-  transition: .3s;
+.card{
+  min-width:0;background:#ffffff08;border:1px solid #ffffff12;
+  border-radius:18px;overflow:hidden;transition:.25s;
 }
-
-.chip.active,
-.chip:hover {
-  background: linear-gradient(100deg,var(--blue),var(--purple),var(--pink));
-  border-color: transparent;
-  color: white;
+.card:hover{transform:translateY(-5px);border-color:#42e8df75}
+.poster{
+  height:210px;position:relative;display:flex;
+  align-items:end;padding:16px;overflow:hidden;
 }
-
-/* POSTER CARDS */
-
-.poster-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(145px,1fr));
-  gap: 20px;
+.poster::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(0deg,#080b16c9,transparent 65%);
 }
-
-.movie-card {
-  min-width: 0;
-  cursor: pointer;
-  transition: transform .3s ease;
+.poster-title{z-index:1;font-size:20px;font-weight:800}
+.card-info{padding:14px}
+.card-info h3{font-size:16px;margin-bottom:7px}
+.card-info p{font-size:12px;color:var(--muted);line-height:1.5}
+.card-actions{display:flex;gap:8px;margin-top:13px}
+.small-btn{
+  flex:1;padding:10px 7px;border-radius:10px;
+  background:#ffffff12;color:white;font-size:12px;
 }
+.small-btn.save{background:#42e8df;color:#07111b;font-weight:bold}
 
-.movie-card:hover { transform: translateY(-7px); }
-
-.poster {
-  aspect-ratio: 2 / 3;
-  position: relative;
-  overflow: hidden;
-  border-radius: 15px;
-  border: 1px solid rgba(255,255,255,.12);
-  background: linear-gradient(145deg,#174b60,#713c91,#171b36);
-  box-shadow: 0 10px 25px rgba(0,0,0,.25);
+/* OTHER PAGES */
+.page-title{font-size:34px;margin:10px 0}
+.page-desc{color:var(--muted);margin-bottom:25px;line-height:1.6}
+.search-box{
+  display:flex;gap:10px;padding:13px 17px;
+  background:#ffffff0d;border:1px solid #ffffff20;
+  border-radius:15px;margin:22px 0;
 }
-
-.poster img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
+.search-box input{
+  flex:1;min-width:0;background:transparent;border:0;
+  outline:none;color:white;font-size:16px;
 }
-
-.poster-placeholder {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 12px;
-  font-size: 19px;
-  font-weight: bold;
-  background:
-    linear-gradient(145deg,rgba(53,230,224,.4),
-    rgba(155,101,255,.5),rgba(255,84,200,.4));
+.empty{
+  padding:45px 20px;text-align:center;
+  background:#ffffff08;border:1px solid #ffffff12;
+  border-radius:20px;color:var(--muted);line-height:1.8;
 }
-
-.movie-card h3 {
-  font-size: 14px;
-  margin: 11px 2px 5px;
+.profile-card{
+  padding:28px;background:linear-gradient(130deg,#19294c,#292044);
+  border:1px solid #ffffff18;border-radius:22px;margin:20px 0;
 }
-
-.movie-card p {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0 2px;
+.avatar{
+  width:65px;height:65px;border-radius:50%;
+  display:grid;place-items:center;background:var(--cyan);
+  color:#07111b;font-size:25px;font-weight:bold;margin-bottom:15px;
 }
-
-/* SEARCH */
-
-.search-box {
-  width: 100%;
-  padding: 16px 18px;
-  border-radius: 16px;
-  color: white;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.13);
-  outline: none;
-  font-size: 15px;
-  margin-bottom: 25px;
+.profile-card h2{margin-bottom:8px}
+.profile-links{display:grid;gap:12px;margin-top:20px}
+.profile-links button{
+  text-align:left;padding:16px;border-radius:13px;
+  background:#ffffff10;color:white;
 }
+.hidden{display:none!important}
 
-.search-box::placeholder { color: var(--muted); }
-
-/* DOWNLOADS AND PROFILE */
-
-.info-panel {
-  margin: 25px 5%;
-  padding: 28px;
-  border-radius: 23px;
-  background: var(--glass);
-  border: 1px solid rgba(255,255,255,.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+/* BOTTOM FLOATING NAV */
+.bottom-wrap{
+  position:fixed;z-index:50;bottom:18px;left:0;right:0;
+  display:flex;justify-content:center;padding:0 12px;
+  pointer-events:none;
 }
-
-.info-panel h2 { margin-bottom: 12px; }
-
-.info-panel p {
-  color: var(--muted);
-  line-height: 1.7;
-  margin-bottom: 18px;
+.bottom-nav{
+  pointer-events:auto;display:flex;align-items:center;
+  justify-content:space-around;gap:3px;
+  width:min(520px,100%);padding:9px;
+  background:#171d2beF;backdrop-filter:blur(25px);
+  border:1px solid #ffffff25;border-radius:22px;
+  box-shadow:0 12px 45px #0009;
 }
-
-.info-link {
-  display: inline-block;
-  padding: 12px 20px;
-  border-radius: 25px;
-  background: linear-gradient(100deg,var(--blue),var(--purple),var(--pink));
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
-  font-size: 13px;
+.nav-btn{
+  flex:1;min-width:0;padding:9px 3px;
+  background:transparent;color:#9da8bd;
+  border-radius:15px;display:flex;align-items:center;
+  flex-direction:column;gap:5px;font-size:10px;
 }
+.nav-btn .nav-icon{font-size:20px;line-height:1}
+.nav-btn.active{background:#42e8df1c;color:var(--cyan)}
+.nav-btn.active .nav-icon{transform:translateY(-2px)}
 
-/* BOTTOM GLASS DOCK */
-
-.bottom-dock {
-  position: fixed;
-  z-index: 100;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(94%, 570px);
-  padding: 9px;
-  border-radius: 27px;
-  background: linear-gradient(
-    135deg,
-    rgba(35,58,88,.78),
-    rgba(15,25,48,.78),
-    rgba(65,35,90,.72)
-  );
-  border: 1px solid rgba(255,255,255,.18);
-  box-shadow:
-    0 12px 45px rgba(0,0,0,.45),
-    0 0 25px rgba(53,230,224,.10),
-    inset 0 1px 1px rgba(255,255,255,.15);
-  backdrop-filter: blur(28px) saturate(170%);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
+/* MODAL */
+.modal{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:#000b;backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:20px;
 }
-
-.dock-items {
-  display: grid;
-  grid-template-columns: repeat(5,1fr);
-  align-items: center;
+.modal.show{display:flex}
+.modal-box{
+  width:min(450px,100%);padding:25px;
+  background:#151d30;border:1px solid #ffffff25;
+  border-radius:22px;
 }
-
-.nav-item {
-  position: relative;
-  min-width: 0;
-  min-height: 59px;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #9aabc5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 19px;
-  cursor: pointer;
-  transition:
-    color .35s ease,
-    transform .35s cubic-bezier(.2,.8,.2,1);
+.modal-box h2{margin-bottom:12px}
+.modal-box p{color:var(--muted);line-height:1.6}
+.modal-box button{margin-top:20px}
+@media(max-width:850px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero{min-height:390px;padding:35px}
 }
-
-.nav-item svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .35s ease, filter .35s ease;
-}
-
-.nav-item span {
-  font-size: 10px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: .3s;
-}
-
-.nav-item.active {
-  color: white;
-  transform: translateY(-3px);
-}
-
-.nav-item.active svg {
-  transform: scale(1.13);
-  filter: drop-shadow(0 0 7px var(--cyan));
-}
-
-.nav-item.active::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 17px;
-  background: linear-gradient(
-    135deg,
-    rgba(53,230,224,.25),
-    rgba(57,123,255,.28),
-    rgba(155,101,255,.30),
-    rgba(255,84,200,.22)
-  );
-  border: 1px solid rgba(255,255,255,.14);
-  box-shadow: 0 0 20px rgba(155,101,255,.17);
-  animation: glowIn .35s ease;
-}
-
-@keyframes glowIn {
-  from { opacity: 0; transform: scale(.85); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.nav-item:active { transform: scale(.92); }
-
-/* FOOTER */
-
-footer {
-  padding: 30px 5%;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  border-top: 1px solid rgba(255,255,255,.07);
-}
-
-@media(max-width:600px) {
-  header { padding: 15px 5%; }
-  .logo { font-size: 23px; }
-  .header-search { width: 125px; }
-  .hero { min-height: 290px; padding: 35px 25px; }
-  .poster-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .bottom-dock { width: 96%; }
-  .nav-item span { font-size: 9px; }
+@media(max-width:600px){
+  header{height:65px;padding:0 5%}
+  main{padding:18px 5%}
+  .hero{min-height:390px;padding:28px 22px}
+  .hero h1{font-size:42px}
+  .hero p{font-size:14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .poster{height:175px}
+  .section-head h2{font-size:20px}
+  .bottom-nav{width:100%}
+  .nav-btn{font-size:9px}
 }
 </style>
 </head>
@@ -426,261 +228,450 @@ footer {
 <body>
 
 <header>
-  <div class="logo">WATCHER</div>
-  <input class="header-search" id="headerSearch"
-    type="search" placeholder="Search...">
+  <div class="logo">WATCH<span>ER</span></div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="showPage('search')">⌕</button>
+    <button class="icon-btn" onclick="showPage('profile')">◎</button>
+  </div>
 </header>
 
 <main>
 
-<!-- HOME PAGE -->
-<div class="page active" id="homePage">
+<!-- ================= HOME PAGE ================= -->
+<section id="home" class="page active">
 
-  <div class="hero">
+  <div class="hero" id="hero">
+    <div class="hero-art" id="heroArt"></div>
     <div class="hero-content">
-      <div class="eyebrow">YOUR ENTERTAINMENT UNIVERSE</div>
-      <h1>STREAM YOUR WORLD.</h1>
-      <p>Discover movies, anime and series from around the world, all in one place.</p>
-      <a class="primary-button" href="#featured"
-        onclick="showPage('homePage','home')">Explore Now →</a>
+      <div class="eyebrow" id="heroTag">WATCHER ORIGINALS</div>
+      <h1 id="heroTitle">Beyond The Horizon</h1>
+      <p id="heroDesc">A new world. An unknown journey. Discover stories that take you beyond imagination.</p>
+      <div class="hero-actions">
+        <button class="primary" onclick="openHero()">▶ Explore Now</button>
+        <button class="secondary" onclick="showPage('browse')">Discover More</button>
+      </div>
     </div>
+    <button class="slider-arrow prev" onclick="changeSlide(-1)">‹</button>
+    <button class="slider-arrow next" onclick="changeSlide(1)">›</button>
+    <div class="dots" id="dots"></div>
   </div>
 
-  <section>
-    <div class="section-heading">
-      <h2>Explore Categories</h2>
-    </div>
-    <div class="categories">
-      <button class="chip active" data-category="all">All</button>
-      <button class="chip" data-category="movie">Movies</button>
-      <button class="chip" data-category="anime">Anime</button>
-      <button class="chip" data-category="series">Series</button>
-      <button class="chip" data-category="documentary">Documentaries</button>
-    </div>
-  </section>
-
-  <section id="featured">
-    <div class="section-heading">
-      <h2>Featured Collection</h2>
-      <span>DISCOVER MORE ↗</span>
-    </div>
-
-    <div class="poster-grid content-grid">
-
-      <article class="movie-card" data-category="movie">
-        <div class="poster">
-          <div class="poster-placeholder">CINEMA<br>UNIVERSE</div>
-        </div>
-        <h3>Featured Movie</h3>
-        <p>Movie · Explore</p>
-      </article>
-
-      <article class="movie-card" data-category="anime">
-        <div class="poster">
-          <div class="poster-placeholder">ANIME<br>WORLD</div>
-        </div>
-        <h3>Featured Anime</h3>
-        <p>Anime · Explore</p>
-      </article>
-
-      <article class="movie-card" data-category="series">
-        <div class="poster">
-          <div class="poster-placeholder">SERIES<br>ZONE</div>
-        </div>
-        <h3>Featured Series</h3>
-        <p>Series · Explore</p>
-      </article>
-
-      <article class="movie-card" data-category="documentary">
-        <div class="poster">
-          <div class="poster-placeholder">REAL<br>STORIES</div>
-        </div>
-        <h3>Featured Documentary</h3>
-        <p>Documentary · Explore</p>
-      </article>
-
-    </div>
-  </section>
-</div>
-
-<!-- SEARCH PAGE -->
-<div class="page" id="searchPage">
-  <section>
-    <div class="section-heading">
-      <h2>Search WATCHER</h2>
-    </div>
-    <input class="search-box" id="mainSearch"
-      type="search" placeholder="Search movies, anime, series...">
-    <div class="poster-grid content-grid"></div>
-  </section>
-</div>
-
-<!-- BROWSE PAGE -->
-<div class="page" id="browsePage">
-  <section>
-    <div class="section-heading">
-      <h2>Browse Categories</h2>
-    </div>
-    <div class="categories">
-      <button class="chip active" data-category="all">All</button>
-      <button class="chip" data-category="movie">Movies</button>
-      <button class="chip" data-category="anime">Anime</button>
-      <button class="chip" data-category="series">Series</button>
-      <button class="chip" data-category="documentary">Documentaries</button>
-    </div>
-    <div class="poster-grid content-grid"></div>
-  </section>
-</div>
-
-<!-- DOWNLOADS PAGE -->
-<div class="page" id="downloadsPage">
-  <div class="info-panel">
-    <h2>Your Downloads</h2>
-    <p>Your saved downloads will appear here when download functionality is connected.</p>
+  <div class="section-head">
+    <h2>Explore Categories</h2>
+    <span class="muted">Discover more</span>
   </div>
-</div>
-
-<!-- PROFILE PAGE -->
-<div class="page" id="profilePage">
-  <div class="info-panel">
-    <h2>Your Profile</h2>
-    <p>Welcome to WATCHER. Manage your website administration from here.</p>
-    <a class="info-link" href="admin.html">Open Admin Panel →</a>
+  <div class="categories" id="homeCategories">
+    <button class="chip active" onclick="filterCategory('All',this)">All</button>
+    <button class="chip" onclick="filterCategory('Movies',this)">Movies</button>
+    <button class="chip" onclick="filterCategory('Series',this)">Series</button>
+    <button class="chip" onclick="filterCategory('Anime',this)">Anime</button>
+    <button class="chip" onclick="filterCategory('Documentary',this)">Documentary</button>
   </div>
-</div>
+
+  <div class="section-head">
+    <h2>Featured For You</h2>
+    <span class="muted">WATCHER collection</span>
+  </div>
+  <div class="grid" id="homeGrid"></div>
+</section>
+
+<!-- ================= SEARCH PAGE ================= -->
+<section id="search" class="page">
+  <h1 class="page-title">Search</h1>
+  <p class="page-desc">Find something worth watching.</p>
+  <div class="search-box">
+    <span>⌕</span>
+    <input id="searchInput" type="search"
+      placeholder="Search movies, series, anime..."
+      oninput="searchContent()">
+  </div>
+  <div class="grid" id="searchGrid"></div>
+  <div class="empty hidden" id="noResults">No matching content found.</div>
+</section>
+
+<!-- ================= BROWSE PAGE ================= -->
+<section id="browse" class="page">
+  <h1 class="page-title">Browse</h1>
+  <p class="page-desc">Explore content by category.</p>
+  <div class="categories" id="browseCategories">
+    <button class="chip active" onclick="browseCategory('All',this)">All</button>
+    <button class="chip" onclick="browseCategory('Movies',this)">Movies</button>
+    <button class="chip" onclick="browseCategory('Series',this)">Series</button>
+    <button class="chip" onclick="browseCategory('Anime',this)">Anime</button>
+    <button class="chip" onclick="browseCategory('Documentary',this)">Documentary</button>
+  </div>
+  <div class="grid" id="browseGrid"></div>
+</section>
+
+<!-- ================= DOWNLOADS PAGE ================= -->
+<section id="downloads" class="page">
+  <h1 class="page-title">My Collection</h1>
+  <p class="page-desc">Your saved titles appear here.</p>
+  <div class="grid" id="downloadsGrid"></div>
+  <div class="empty" id="downloadsEmpty">
+    <div style="font-size:35px;margin-bottom:12px">♧</div>
+    <h3>Your collection is empty</h3>
+    <p>Save titles from Home or Browse to see them here.</p>
+    <button class="primary" style="margin-top:18px"
+      onclick="showPage('browse')">Explore Content</button>
+  </div>
+</section>
+
+<!-- ================= PROFILE PAGE ================= -->
+<section id="profile" class="page">
+  <h1 class="page-title">Profile</h1>
+  <p class="page-desc">Your WATCHER space.</p>
+  <div class="profile-card">
+    <div class="avatar">W</div>
+    <h2>WATCHER User</h2>
+    <p class="muted">Welcome to your personal collection.</p>
+    <div class="profile-links">
+      <button onclick="showPage('downloads')">♧ &nbsp; My Collection</button>
+      <button onclick="showPage('browse')">▦ &nbsp; Browse Content</button>
+      <button onclick="showInfo('Admin Panel','The current admin page is a separate demo. A secure Supabase-connected admin panel must be configured before publishing.')">⚙ &nbsp; Admin Panel Information</button>
+      <button onclick="showInfo('About WATCHER','WATCHER is your personal entertainment discovery interface.')">ⓘ &nbsp; About WATCHER</button>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<footer>
-  © 2026 WATCHER. Your entertainment universe.
-</footer>
-
-<!-- PREMIUM GLASS NAVIGATION -->
-
-<nav class="bottom-dock" aria-label="Main navigation">
-  <div class="dock-items">
-
-    <button class="nav-item active" data-page="homePage" data-name="home">
-      <svg viewBox="0 0 24 24">
-        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
-      </svg>
-      <span>Home</span>
+<!-- ================= FLOATING BOTTOM NAVIGATION ================= -->
+<div class="bottom-wrap">
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+      <span class="nav-icon">⌂</span>Home
     </button>
-
-    <button class="nav-item" data-page="searchPage" data-name="search">
-      <svg viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="7"/>
-        <path d="m20 20-4-4"/>
-      </svg>
-      <span>Search</span>
+    <button class="nav-btn" data-page="search" onclick="showPage('search')">
+      <span class="nav-icon">⌕</span>Search
     </button>
-
-    <button class="nav-item" data-page="browsePage" data-name="browse">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10"/>
-        <path d="m16.2 7.8-2.8 6.4-6.4 2.8 2.8-6.4z"/>
-      </svg>
-      <span>Browse</span>
+    <button class="nav-btn" data-page="browse" onclick="showPage('browse')">
+      <span class="nav-icon">▦</span>Browse
     </button>
-
-    <button class="nav-item" data-page="downloadsPage" data-name="downloads">
-      <svg viewBox="0 0 24 24">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <path d="m7 10 5 5 5-5"/>
-        <path d="M12 15V3"/>
-      </svg>
-      <span>Downloads</span>
+    <button class="nav-btn" data-page="downloads" onclick="showPage('downloads')">
+      <span class="nav-icon">♧</span>Downloads
     </button>
-
-    <button class="nav-item" data-page="profilePage" data-name="profile">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="8" r="4"/>
-        <path d="M5 21a7 7 0 0 1 14 0"/>
-      </svg>
-      <span>Profile</span>
+    <button class="nav-btn" data-page="profile" onclick="showPage('profile')">
+      <span class="nav-icon">◎</span>Profile
     </button>
+  </nav>
+</div>
 
+<!-- ================= INFORMATION MODAL ================= -->
+<div class="modal" id="infoModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <h2 id="modalTitle">Information</h2>
+    <p id="modalText"></p>
+    <button class="primary" onclick="hideModal()">Close</button>
   </div>
-</nav>
+</div>
 
 <script>
-const navItems = document.querySelectorAll('.nav-item');
-const pages = document.querySelectorAll('.page');
+/* =================================================
+   1. CONTENT DATA
+   Add or edit your content in this section.
+================================================= */
 
-function showPage(pageId, name) {
-  pages.forEach(page => page.classList.remove('active'));
-  document.getElementById(pageId).classList.add('active');
+const content = [
+  {
+    id:1,title:"Beyond The Horizon",category:"Movies",
+    language:"English",description:"A mysterious journey beyond the known world.",
+    art:"linear-gradient(135deg,#102a54,#8b4b9c)"
+  },
+  {
+    id:2,title:"Neon City",category:"Series",
+    language:"English",description:"A futuristic city hides an extraordinary secret.",
+    art:"linear-gradient(135deg,#061e46,#087e91,#9b3b88)"
+  },
+  {
+    id:3,title:"The Last Signal",category:"Movies",
+    language:"English",description:"A signal changes everything.",
+    art:"linear-gradient(135deg,#321c35,#b24e52,#e6a45c)"
+  },
+  {
+    id:4,title:"Star Legends",category:"Anime",
+    language:"Japanese",description:"An original animated adventure across the stars.",
+    art:"linear-gradient(135deg,#17205b,#6441ae,#e16b9a)"
+  },
+  {
+    id:5,title:"Wild Planet",category:"Documentary",
+    language:"English",description:"Discover the beauty of our natural world.",
+    art:"linear-gradient(135deg,#123c32,#4e9367,#c1a45a)"
+  },
+  {
+    id:6,title:"Shadow Protocol",category:"Series",
+    language:"English",description:"A mystery unfolds in a world of secrets.",
+    art:"linear-gradient(135deg,#101522,#344a68,#76538b)"
+  },
+  {
+    id:7,title:"Dream Chasers",category:"Anime",
+    language:"Japanese",description:"A story about courage, dreams and discovery.",
+    art:"linear-gradient(135deg,#263b7a,#bc5e91,#edb66d)"
+  },
+  {
+    id:8,title:"Ocean Unknown",category:"Documentary",
+    language:"English",description:"Explore the unexplored depths of the ocean.",
+    art:"linear-gradient(135deg,#052c48,#087e9d,#50c4bd)"
+  }
+];
 
-  navItems.forEach(item => item.classList.remove('active'));
-  const active = document.querySelector(
-    `.nav-item[data-name="${name}"]`
+/* =================================================
+   2. PAGE NAVIGATION
+================================================= */
+
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.page===page);
+  });
+
+  if(page==="downloads") renderDownloads();
+  if(page==="search") searchContent();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =================================================
+   3. CONTENT CARD SYSTEM
+================================================= */
+
+function makeCard(item){
+  const saved = getSaved().includes(item.id);
+
+  return `
+    <article class="card">
+      <div class="poster" style="background:${item.art}">
+        <span class="poster-title">${item.title}</span>
+      </div>
+      <div class="card-info">
+        <h3>${item.title}</h3>
+        <p>${item.category} · ${item.language}</p>
+        <p style="margin-top:7px">${item.description}</p>
+        <div class="card-actions">
+          <button class="small-btn"
+            onclick="showInfo('${safe(item.title)}','${safe(item.description)}')">
+            Details
+          </button>
+          <button class="small-btn save"
+            onclick="toggleSave(${item.id})">
+            ${saved?"Saved ✓":"＋ Save"}
+          </button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderGrid(id,items){
+  document.getElementById(id).innerHTML=items.map(makeCard).join("");
+}
+
+function safe(value){
+  return String(value).replace(/&/g,"&amp;")
+    .replace(/'/g,"&#39;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+renderGrid("homeGrid",content);
+renderGrid("browseGrid",content);
+
+/* =================================================
+   4. SEARCH
+================================================= */
+
+function searchContent(){
+  const query=document.getElementById("searchInput").value.toLowerCase();
+  const results=content.filter(item=>
+    item.title.toLowerCase().includes(query) ||
+    item.category.toLowerCase().includes(query) ||
+    item.language.toLowerCase().includes(query)
   );
-  if (active) active.classList.add('active');
 
-  window.scrollTo({top:0, behavior:'smooth'});
+  renderGrid("searchGrid",results);
+  document.getElementById("noResults")
+    .classList.toggle("hidden",results.length!==0);
 }
 
-navItems.forEach(item => {
-  item.addEventListener('click', () => {
-    showPage(item.dataset.page, item.dataset.name);
-  });
-});
+/* =================================================
+   5. CATEGORY FILTERS
+================================================= */
 
-/* Share demo poster cards between browsing pages */
-const homeGrid = document.querySelector('#homePage .content-grid');
-const searchGrid = document.querySelector('#searchPage .content-grid');
-const browseGrid = document.querySelector('#browsePage .content-grid');
+function filterCategory(category,button){
+  document.querySelectorAll("#homeCategories .chip")
+    .forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
 
-function refreshGrids() {
-  const cards = [...homeGrid.querySelectorAll('.movie-card')];
-  [searchGrid,browseGrid].forEach(grid => {
-    grid.innerHTML = '';
-    cards.forEach(card => grid.appendChild(card.cloneNode(true)));
-  });
+  const result=category==="All"?content:
+    content.filter(item=>item.category===category);
+
+  renderGrid("homeGrid",result);
 }
 
-refreshGrids();
+function browseCategory(category,button){
+  document.querySelectorAll("#browseCategories .chip")
+    .forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
 
-/* Category filters */
-document.querySelectorAll('.chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const group = chip.parentElement;
-    group.querySelectorAll('.chip').forEach(c =>
-      c.classList.remove('active')
-    );
-    chip.classList.add('active');
+  const result=category==="All"?content:
+    content.filter(item=>item.category===category);
 
-    const category = chip.dataset.category;
-    const page = chip.closest('.page') || document;
-
-    page.querySelectorAll('.movie-card').forEach(card => {
-      card.style.display =
-        category === 'all' || card.dataset.category === category
-        ? '' : 'none';
-    });
-  });
-});
-
-/* Search */
-function performSearch(value) {
-  const term = value.toLowerCase().trim();
-
-  document.querySelectorAll('.movie-card').forEach(card => {
-    const matches = card.innerText.toLowerCase().includes(term);
-    card.style.display = matches ? '' : 'none';
-  });
+  renderGrid("browseGrid",result);
 }
 
-document.getElementById('headerSearch').addEventListener('input', e => {
-  showPage('searchPage','search');
-  document.getElementById('mainSearch').value = e.target.value;
-  performSearch(e.target.value);
-});
+/* =================================================
+   6. SAVED COLLECTION
+================================================= */
 
-document.getElementById('mainSearch').addEventListener('input', e => {
-  performSearch(e.target.value);
-});
+function getSaved(){
+  try{return JSON.parse(localStorage.getItem("watcherSaved"))||[]}
+  catch(e){return []}
+}
+
+function toggleSave(id){
+  let saved=getSaved();
+
+  if(saved.includes(id)){
+    saved=saved.filter(x=>x!==id);
+  }else{
+    saved.push(id);
+  }
+
+  localStorage.setItem("watcherSaved",JSON.stringify(saved));
+
+  renderGrid("homeGrid",getVisibleHome());
+  renderGrid("browseGrid",getVisibleBrowse());
+  searchContent();
+  renderDownloads();
+}
+
+function getVisibleHome(){
+  const active=document.querySelector("#homeCategories .chip.active");
+  const category=active?.textContent||"All";
+  return category==="All"?content:content.filter(x=>x.category===category);
+}
+
+function getVisibleBrowse(){
+  const active=document.querySelector("#browseCategories .chip.active");
+  const category=active?.textContent||"All";
+  return category==="All"?content:content.filter(x=>x.category===category);
+}
+
+function renderDownloads(){
+  const saved=getSaved();
+  const items=content.filter(x=>saved.includes(x.id));
+  renderGrid("downloadsGrid",items);
+  document.getElementById("downloadsEmpty")
+    .classList.toggle("hidden",items.length!==0);
+}
+
+/* =================================================
+   7. HERO AUTOMATIC SLIDER
+================================================= */
+
+const slides=[
+  {
+    tag:"WATCHER ORIGINALS",
+    title:"Beyond The Horizon",
+    desc:"A new world. An unknown journey. Discover stories beyond imagination.",
+    art:"linear-gradient(125deg,#172a54,#583b8d,#bd518c)"
+  },
+  {
+    tag:"EXPLORE SOMETHING NEW",
+    title:"Neon City",
+    desc:"Enter a futuristic world where every corner holds a mystery.",
+    art:"linear-gradient(125deg,#031b3b,#087e91,#a73e8d)"
+  },
+  {
+    tag:"FEATURED COLLECTION",
+    title:"The Last Signal",
+    desc:"One discovery. A thousand questions. An unforgettable adventure.",
+    art:"linear-gradient(125deg,#321c35,#b24e52,#e6a45c)"
+  }
+];
+
+let slideIndex=0;
+let slideTimer;
+
+function renderDots(){
+  document.getElementById("dots").innerHTML=
+    slides.map((s,i)=>`
+      <button class="dot ${i===slideIndex?"active":""}"
+      aria-label="Go to slide ${i+1}"
+      onclick="goToSlide(${i})"></button>
+    `).join("");
+}
+
+function showSlide(index){
+  slideIndex=(index+slides.length)%slides.length;
+  const slide=slides[slideIndex];
+
+  document.getElementById("heroTag").textContent=slide.tag;
+  document.getElementById("heroTitle").textContent=slide.title;
+  document.getElementById("heroDesc").textContent=slide.desc;
+  document.getElementById("heroArt").style.background=slide.art;
+
+  renderDots();
+  resetSlideTimer();
+}
+
+function changeSlide(direction){
+  showSlide(slideIndex+direction);
+}
+
+function goToSlide(index){
+  showSlide(index);
+}
+
+function resetSlideTimer(){
+  clearInterval(slideTimer);
+  slideTimer=setInterval(()=>{
+    showSlide(slideIndex+1);
+  },3000);
+}
+
+function openHero(){
+  showInfo(slides[slideIndex].title,
+    slides[slideIndex].desc);
+}
+
+/* Mobile swipe */
+let touchStart=0;
+const hero=document.getElementById("hero");
+
+hero.addEventListener("touchstart",e=>{
+  touchStart=e.changedTouches[0].screenX;
+},{passive:true});
+
+hero.addEventListener("touchend",e=>{
+  const difference=e.changedTouches[0].screenX-touchStart;
+  if(Math.abs(difference)>45){
+    changeSlide(difference<0?1:-1);
+  }
+},{passive:true});
+
+showSlide(0);
+
+/* =================================================
+   8. INFORMATION MODAL
+================================================= */
+
+function showInfo(title,text){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalText").textContent=text;
+  document.getElementById("infoModal").classList.add("show");
+}
+
+function hideModal(){
+  document.getElementById("infoModal").classList.remove("show");
+}
+
+function closeModal(event){
+  if(event.target.id==="infoModal") hideModal();
+}
+
+/* Initial collection render */
+renderDownloads();
 </script>
 
 </body>
-</ht
+</html>

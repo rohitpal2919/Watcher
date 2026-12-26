@@ -1,114 +1,686 @@
-Your 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WATCHER | Stream Your World</title>
+<meta name="theme-color" content="#07111f">
+<title>WATCHER — Stream Your World</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#090909;color:white;font-family:Arial,sans-serif}
-header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#111;position:sticky;top:0;z-index:5}
-.logo{font-size:27px;font-weight:900;color:#ff6b35;letter-spacing:3px}
-nav{
-display:flex;
-align-items:center;
-gap:25px;
-flex-wrap:wrap;
+:root {
+  --bg: #07111f;
+  --cyan: #35e6e0;
+  --blue: #397bff;
+  --purple: #9b65ff;
+  --pink: #ff54c8;
+  --white: #f4f7ff;
+  --muted: #aab6ce;
+  --glass: rgba(15, 29, 52, .68);
 }
-nav a{color:white;text-decoration:none;font-size:14px}
-nav a:hover{color:#ff6b35}
-.search{background:#222;border:1px solid #444;color:white;padding:10px 14px;border-radius:20px;width:150px}
-.hero{min-height:390px;padding:80px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#090909 25%,#25140f 70%,#090909)}
-.hero h1{font-size:clamp(38px,7vw,68px);margin-bottom:15px}
-.hero p{color:#ccc;max-width:480px;line-height:1.7}
-.btn{display:inline-block;margin-top:22px;background:#ff6b35;color:white;text-decoration:none;padding:13px 25px;border-radius:5px;font-weight:bold}
-section{padding:35px 6%}
-section h2{font-size:23px;margin-bottom:20px}
-.categories{display:flex;gap:12px;flex-wrap:wrap}
-.category{padding:12px 22px;border:1px solid #444;border-radius:22px;color:#ddd;background:#151515}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
-.card{background:#171717;border-radius:9px;overflow:hidden;transition:.2s}
-.card:hover{transform:translateY(-5px)}
-.poster{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:22px;font-weight:bold;background:linear-gradient(145deg,#4b2016,#171717 75%)}
-.card h3{font-size:15px;padding:12px 10px 5px}
-.card p{font-size:12px;color:#aaa;padding:0 10px 14px}
-footer{text-align:center;padding:30px;color:#888;border-top:1px solid #222}
-@media(max-width:600px){nav{gap:10px}nav a{font-size:12px}.search{width:105px}.hero{min-height:330px}}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  padding-bottom: 115px;
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 5% 5%, rgba(53,230,224,.17), transparent 32%),
+    radial-gradient(ellipse at 95% 12%, rgba(155,101,255,.19), transparent 35%),
+    radial-gradient(ellipse at 55% 85%, rgba(255,84,200,.10), transparent 38%),
+    var(--bg);
+}
+
+/* HEADER */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 5%;
+  background: rgba(7,17,31,.76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(100deg,var(--cyan),var(--blue),var(--purple),var(--pink));
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.header-search {
+  padding: 11px 16px;
+  width: 190px;
+  border-radius: 25px;
+  outline: none;
+  color: white;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+}
+
+.header-search::placeholder { color: #aab6ce; }
+
+/* PAGES */
+
+.page {
+  display: none;
+  animation: pageIn .45s ease both;
+}
+
+.page.active { display: block; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* HERO */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 350px;
+  margin: 28px 5%;
+  padding: 55px 6%;
+  display: flex;
+  align-items: center;
+  border-radius: 27px;
+  border: 1px solid rgba(255,255,255,.13);
+  background:
+    radial-gradient(circle at 85% 30%,rgba(53,230,224,.38),transparent 30%),
+    radial-gradient(circle at 75% 90%,rgba(255,84,200,.25),transparent 38%),
+    linear-gradient(110deg,#0b1a32,#182b52,#31204c);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.hero-content { max-width: 580px; position: relative; z-index: 1; }
+
+.eyebrow {
+  color: var(--cyan);
+  letter-spacing: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.hero h1 {
+  font-size: clamp(38px,7vw,68px);
+  line-height: 1.05;
+  margin: 18px 0;
+}
+
+.hero p {
+  color: #c4d0e4;
+  line-height: 1.7;
+  max-width: 480px;
+}
+
+.primary-button {
+  display: inline-block;
+  margin-top: 23px;
+  padding: 14px 25px;
+  border-radius: 30px;
+  background: linear-gradient(100deg,var(--cyan),var(--blue),var(--purple));
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  box-shadow: 0 5px 25px rgba(53,230,224,.22);
+}
+
+/* SECTIONS */
+
+section { padding: 18px 5% 28px; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.section-heading h2 { font-size: 22px; }
+
+.section-heading span {
+  color: var(--cyan);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* CATEGORY BUTTONS */
+
+.categories {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 5px 0 18px;
+}
+
+.categories::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: none;
+  padding: 10px 18px;
+  border-radius: 25px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: #dce5f8;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.chip.active,
+.chip:hover {
+  background: linear-gradient(100deg,var(--blue),var(--purple),var(--pink));
+  border-color: transparent;
+  color: white;
+}
+
+/* POSTER CARDS */
+
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(145px,1fr));
+  gap: 20px;
+}
+
+.movie-card {
+  min-width: 0;
+  cursor: pointer;
+  transition: transform .3s ease;
+}
+
+.movie-card:hover { transform: translateY(-7px); }
+
+.poster {
+  aspect-ratio: 2 / 3;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(145deg,#174b60,#713c91,#171b36);
+  box-shadow: 0 10px 25px rgba(0,0,0,.25);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.poster-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 12px;
+  font-size: 19px;
+  font-weight: bold;
+  background:
+    linear-gradient(145deg,rgba(53,230,224,.4),
+    rgba(155,101,255,.5),rgba(255,84,200,.4));
+}
+
+.movie-card h3 {
+  font-size: 14px;
+  margin: 11px 2px 5px;
+}
+
+.movie-card p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 2px;
+}
+
+/* SEARCH */
+
+.search-box {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 16px;
+  color: white;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+  outline: none;
+  font-size: 15px;
+  margin-bottom: 25px;
+}
+
+.search-box::placeholder { color: var(--muted); }
+
+/* DOWNLOADS AND PROFILE */
+
+.info-panel {
+  margin: 25px 5%;
+  padding: 28px;
+  border-radius: 23px;
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.info-panel h2 { margin-bottom: 12px; }
+
+.info-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+
+.info-link {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 25px;
+  background: linear-gradient(100deg,var(--blue),var(--purple),var(--pink));
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+/* BOTTOM GLASS DOCK */
+
+.bottom-dock {
+  position: fixed;
+  z-index: 100;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 570px);
+  padding: 9px;
+  border-radius: 27px;
+  background: linear-gradient(
+    135deg,
+    rgba(35,58,88,.78),
+    rgba(15,25,48,.78),
+    rgba(65,35,90,.72)
+  );
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow:
+    0 12px 45px rgba(0,0,0,.45),
+    0 0 25px rgba(53,230,224,.10),
+    inset 0 1px 1px rgba(255,255,255,.15);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+
+.dock-items {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  align-items: center;
+}
+
+.nav-item {
+  position: relative;
+  min-width: 0;
+  min-height: 59px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #9aabc5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 19px;
+  cursor: pointer;
+  transition:
+    color .35s ease,
+    transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .35s ease, filter .35s ease;
+}
+
+.nav-item span {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: .3s;
+}
+
+.nav-item.active {
+  color: white;
+  transform: translateY(-3px);
+}
+
+.nav-item.active svg {
+  transform: scale(1.13);
+  filter: drop-shadow(0 0 7px var(--cyan));
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 17px;
+  background: linear-gradient(
+    135deg,
+    rgba(53,230,224,.25),
+    rgba(57,123,255,.28),
+    rgba(155,101,255,.30),
+    rgba(255,84,200,.22)
+  );
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 0 20px rgba(155,101,255,.17);
+  animation: glowIn .35s ease;
+}
+
+@keyframes glowIn {
+  from { opacity: 0; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.nav-item:active { transform: scale(.92); }
+
+/* FOOTER */
+
+footer {
+  padding: 30px 5%;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+
+@media(max-width:600px) {
+  header { padding: 15px 5%; }
+  .logo { font-size: 23px; }
+  .header-search { width: 125px; }
+  .hero { min-height: 290px; padding: 35px 25px; }
+  .poster-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bottom-dock { width: 96%; }
+  .nav-item span { font-size: 9px; }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">WATCHER</div>
-<a href="admin.html">Admin</a>
-<a href="#">Home</a>
-<a href="#movies">Movies</a>
-<a href="#anime">Anime</a>
-<a href="#series">Series</a>
-<a href="admin.html">Admin</a>
-<input class="search" id="search" placeholder="Search...">
+  <div class="logo">WATCHER</div>
+  <input class="header-search" id="headerSearch"
+    type="search" placeholder="Search...">
 </header>
 
-<div class="hero">
-<div>
-<p style="color:#ff6b35;font-weight:bold">YOUR ENTERTAINMENT DESTINATION</p>
-<h1>STREAM YOUR<br>WORLD.</h1>
-<p>Discover movies, anime, web series and documentaries — all in one place.</p>
-<a href="#movies" class="btn">EXPLORE NOW</a>
-</div>
+<main>
+
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">YOUR ENTERTAINMENT UNIVERSE</div>
+      <h1>STREAM YOUR WORLD.</h1>
+      <p>Discover movies, anime and series from around the world, all in one place.</p>
+      <a class="primary-button" href="#featured"
+        onclick="showPage('homePage','home')">Explore Now →</a>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-heading">
+      <h2>Explore Categories</h2>
+    </div>
+    <div class="categories">
+      <button class="chip active" data-category="all">All</button>
+      <button class="chip" data-category="movie">Movies</button>
+      <button class="chip" data-category="anime">Anime</button>
+      <button class="chip" data-category="series">Series</button>
+      <button class="chip" data-category="documentary">Documentaries</button>
+    </div>
+  </section>
+
+  <section id="featured">
+    <div class="section-heading">
+      <h2>Featured Collection</h2>
+      <span>DISCOVER MORE ↗</span>
+    </div>
+
+    <div class="poster-grid content-grid">
+
+      <article class="movie-card" data-category="movie">
+        <div class="poster">
+          <div class="poster-placeholder">CINEMA<br>UNIVERSE</div>
+        </div>
+        <h3>Featured Movie</h3>
+        <p>Movie · Explore</p>
+      </article>
+
+      <article class="movie-card" data-category="anime">
+        <div class="poster">
+          <div class="poster-placeholder">ANIME<br>WORLD</div>
+        </div>
+        <h3>Featured Anime</h3>
+        <p>Anime · Explore</p>
+      </article>
+
+      <article class="movie-card" data-category="series">
+        <div class="poster">
+          <div class="poster-placeholder">SERIES<br>ZONE</div>
+        </div>
+        <h3>Featured Series</h3>
+        <p>Series · Explore</p>
+      </article>
+
+      <article class="movie-card" data-category="documentary">
+        <div class="poster">
+          <div class="poster-placeholder">REAL<br>STORIES</div>
+        </div>
+        <h3>Featured Documentary</h3>
+        <p>Documentary · Explore</p>
+      </article>
+
+    </div>
+  </section>
 </div>
 
-<section>
-<h2>Explore Categories</h2>
-<div class="categories">
-<div class="category">Movies</div>
-<div class="category">Anime</div>
-<div class="category">Web Series</div>
-<div class="category">Documentaries</div>
-<div class="category">Short Films</div>
+<!-- SEARCH PAGE -->
+<div class="page" id="searchPage">
+  <section>
+    <div class="section-heading">
+      <h2>Search WATCHER</h2>
+    </div>
+    <input class="search-box" id="mainSearch"
+      type="search" placeholder="Search movies, anime, series...">
+    <div class="poster-grid content-grid"></div>
+  </section>
 </div>
-</section>
 
-<section id="movies">
-<h2>Featured Movies</h2>
-<div class="grid">
-<div class="card"><div class="poster">CINEMA</div><h3>Movie Collection</h3><p>Movies</p></div>
-<div class="card"><div class="poster">ACTION</div><h3>Action Zone</h3><p>Action</p></div>
-<div class="card"><div class="poster">DRAMA</div><h3>Drama Collection</h3><p>Drama</p></div>
-<div class="card"><div class="poster">ADVENTURE</div><h3>Adventure World</h3><p>Adventure</p></div>
+<!-- BROWSE PAGE -->
+<div class="page" id="browsePage">
+  <section>
+    <div class="section-heading">
+      <h2>Browse Categories</h2>
+    </div>
+    <div class="categories">
+      <button class="chip active" data-category="all">All</button>
+      <button class="chip" data-category="movie">Movies</button>
+      <button class="chip" data-category="anime">Anime</button>
+      <button class="chip" data-category="series">Series</button>
+      <button class="chip" data-category="documentary">Documentaries</button>
+    </div>
+    <div class="poster-grid content-grid"></div>
+  </section>
 </div>
-</section>
 
-<section id="anime">
-<h2>Anime Universe</h2>
-<div class="grid">
-<div class="card"><div class="poster">ANIME</div><h3>Anime Collection</h3><p>Animation</p></div>
-<div class="card"><div class="poster">FANTASY</div><h3>Fantasy World</h3><p>Fantasy</p></div>
-<div class="card"><div class="poster">ACTION</div><h3>Anime Action</h3><p>Action</p></div>
+<!-- DOWNLOADS PAGE -->
+<div class="page" id="downloadsPage">
+  <div class="info-panel">
+    <h2>Your Downloads</h2>
+    <p>Your saved downloads will appear here when download functionality is connected.</p>
+  </div>
 </div>
-</section>
 
-<section id="series">
-<h2>Web Series</h2>
-<div class="grid">
-<div class="card"><div class="poster">SERIES</div><h3>Series Collection</h3><p>Web Series</p></div>
-<div class="card"><div class="poster">STORIES</div><h3>Story World</h3><p>Drama</p></div>
+<!-- PROFILE PAGE -->
+<div class="page" id="profilePage">
+  <div class="info-panel">
+    <h2>Your Profile</h2>
+    <p>Welcome to WATCHER. Manage your website administration from here.</p>
+    <a class="info-link" href="admin.html">Open Admin Panel →</a>
+  </div>
 </div>
-</section>
+
+</main>
 
 <footer>
-<div class="logo">WATCHER</div>
-<p style="margin-top:12px">Stream Your World. © 2026 WATCHER</p>
+  © 2026 WATCHER. Your entertainment universe.
 </footer>
 
+<!-- PREMIUM GLASS NAVIGATION -->
+
+<nav class="bottom-dock" aria-label="Main navigation">
+  <div class="dock-items">
+
+    <button class="nav-item active" data-page="homePage" data-name="home">
+      <svg viewBox="0 0 24 24">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button class="nav-item" data-page="searchPage" data-name="search">
+      <svg viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-4-4"/>
+      </svg>
+      <span>Search</span>
+    </button>
+
+    <button class="nav-item" data-page="browsePage" data-name="browse">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="m16.2 7.8-2.8 6.4-6.4 2.8 2.8-6.4z"/>
+      </svg>
+      <span>Browse</span>
+    </button>
+
+    <button class="nav-item" data-page="downloadsPage" data-name="downloads">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <path d="m7 10 5 5 5-5"/>
+        <path d="M12 15V3"/>
+      </svg>
+      <span>Downloads</span>
+    </button>
+
+    <button class="nav-item" data-page="profilePage" data-name="profile">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M5 21a7 7 0 0 1 14 0"/>
+      </svg>
+      <span>Profile</span>
+    </button>
+
+  </div>
+</nav>
+
 <script>
-const search=document.getElementById('search');
-search.addEventListener('input',()=>{
-const term=search.value.toLowerCase();
-document.querySelectorAll('.card').forEach(card=>{
-card.style.display=card.innerText.toLowerCase().includes(term)?'block':'none';
+const navItems = document.querySelectorAll('.nav-item');
+const pages = document.querySelectorAll('.page');
+
+function showPage(pageId, name) {
+  pages.forEach(page => page.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+
+  navItems.forEach(item => item.classList.remove('active'));
+  const active = document.querySelector(
+    `.nav-item[data-name="${name}"]`
+  );
+  if (active) active.classList.add('active');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    showPage(item.dataset.page, item.dataset.name);
+  });
 });
+
+/* Share demo poster cards between browsing pages */
+const homeGrid = document.querySelector('#homePage .content-grid');
+const searchGrid = document.querySelector('#searchPage .content-grid');
+const browseGrid = document.querySelector('#browsePage .content-grid');
+
+function refreshGrids() {
+  const cards = [...homeGrid.querySelectorAll('.movie-card')];
+  [searchGrid,browseGrid].forEach(grid => {
+    grid.innerHTML = '';
+    cards.forEach(card => grid.appendChild(card.cloneNode(true)));
+  });
+}
+
+refreshGrids();
+
+/* Category filters */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const group = chip.parentElement;
+    group.querySelectorAll('.chip').forEach(c =>
+      c.classList.remove('active')
+    );
+    chip.classList.add('active');
+
+    const category = chip.dataset.category;
+    const page = chip.closest('.page') || document;
+
+    page.querySelectorAll('.movie-card').forEach(card => {
+      card.style.display =
+        category === 'all' || card.dataset.category === category
+        ? '' : 'none';
+    });
+  });
+});
+
+/* Search */
+function performSearch(value) {
+  const term = value.toLowerCase().trim();
+
+  document.querySelectorAll('.movie-card').forEach(card => {
+    const matches = card.innerText.toLowerCase().includes(term);
+    card.style.display = matches ? '' : 'none';
+  });
+}
+
+document.getElementById('headerSearch').addEventListener('input', e => {
+  showPage('searchPage','search');
+  document.getElementById('mainSearch').value = e.target.value;
+  performSearch(e.target.value);
+});
+
+document.getElementById('mainSearch').addEventListener('input', e => {
+  performSearch(e.target.value);
 });
 </script>
+
 </body>
-</html>
+</ht

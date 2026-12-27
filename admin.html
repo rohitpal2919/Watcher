@@ -235,16 +235,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 <div id="toast" hidden></div>
 
 <script>
-// SUPABASE CONFIG
 const SUPABASE_URL="https://jbltcwycxhmwdurgqgdn.supabase.co";
 const SUPABASE_KEY="sb_publishable_k-pkrJUOIM8EIoCCW07kYA_EttUIycH";
 
-// Configure these two paths for your SimpleHttpServer.
 const POSTER_FOLDER="/Movies/";
 const VIDEO_FOLDER="/Movies/";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+
+// COMPATIBLE UNIQUE ID GENERATOR
+function makeUniqueId(){
+ if(window.crypto && typeof window.crypto.randomUUID==="function"){
+  return window.crypto.randomUUID();
+ }
+ return Date.now().toString(36)+"_"+Math.random().toString(36).slice(2)+"_"+Math.random().toString(36).slice(2);
+}
 
 function notify(message){
  const t=$("toast");
@@ -297,7 +303,7 @@ $("video").onchange=()=>{
 // UPLOAD
 function uploadFile(file,folder,label){
  return new Promise((resolve,reject)=>{
-  const name=Date.now()+"_"+crypto.randomUUID()+"_"+
+  const name=Date.now()+"_"+makeUniqueId()+"_"+
    file.name.replace(/[^\w.-]/g,"_");
 
   const data=new FormData();

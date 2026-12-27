@@ -6,121 +6,88 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <title>WATCHER — Admin Studio</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
- --bg:#eaf6ff;--bg2:#dcefff;
- --panel:rgba(255,255,255,.78);--surface:#fff;
- --text:#18364b;--muted:#668398;
- --line:rgba(80,145,185,.2);
+ --bg:#eaf6ff;--panel:#fff;--text:#18364b;
+ --muted:#668398;--line:#d6e8f4;
  --accent:#168fc7;--cyan:#35c8d8;
 }
-[data-theme=dark]{
- color-scheme:dark;
- --bg:#07111f;--bg2:#0b1d30;
- --panel:rgba(17,36,55,.88);--surface:#142b40;
- --text:#e8f6ff;--muted:#91aabd;
- --line:rgba(135,190,220,.15);
+[data-theme="dark"]{
+ color-scheme:dark;--bg:#07111f;
+ --panel:#142b40;--text:#e8f6ff;
+ --muted:#91aabd;--line:#29445a;
  --accent:#35bde8;--cyan:#35e6e0;
 }
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;
- font-family:Arial,sans-serif;color:var(--text);
- background:linear-gradient(135deg,var(--bg),var(--bg2));
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
 }
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
 header{
- height:68px;padding:0 18px;
- display:flex;align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:5;
+ display:flex;justify-content:space-between;
+ align-items:center;padding:17px;
  background:var(--panel);border-bottom:1px solid var(--line);
- position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);
 }
-.logo{font-size:21px;font-weight:900;letter-spacing:3px}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px}
 .logo span{color:var(--accent)}
-main{max-width:1000px;margin:auto;padding:25px 15px 80px}
-h1{font-size:27px;margin:0 0 7px}
-h2{font-size:19px;margin:0 0 17px}
-.muted{font-size:13px;color:var(--muted);line-height:1.6}
+main{max-width:1000px;margin:auto;padding:22px 14px 60px}
 .glass{
  background:var(--panel);border:1px solid var(--line);
- border-radius:20px;padding:20px;margin-top:20px;
- backdrop-filter:blur(18px);
- box-shadow:0 12px 40px rgba(30,90,130,.1);
+ border-radius:18px;padding:18px;margin:18px 0;
 }
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}
+h1{font-size:27px;margin:5px 0}
+h2{font-size:19px;margin:0 0 17px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .full{grid-column:1/-1}
 label{font-size:13px;color:var(--muted)}
 input,select,textarea{
- width:100%;padding:13px;border-radius:12px;
- border:1px solid var(--line);
- background:var(--surface);color:var(--text);outline:none;
+ width:100%;padding:13px;border-radius:11px;
+ border:1px solid var(--line);background:var(--bg);
+ color:var(--text);outline:none;
 }
-textarea{min-height:110px;resize:vertical}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:100px}
+button{cursor:pointer;font:inherit}
 .btn{
- padding:12px 16px;border:1px solid var(--line);
- border-radius:12px;background:var(--surface);color:var(--text);
+ border:1px solid var(--line);border-radius:11px;
+ padding:11px 15px;background:var(--panel);color:var(--text);
 }
-.primary{
- background:linear-gradient(120deg,var(--accent),var(--cyan));
- color:white;border:0;font-weight:bold;
-}
-.btn:disabled{opacity:.5}
+.primary{background:linear-gradient(120deg,var(--accent),var(--cyan));color:white;border:0;font-weight:bold}
 .upload{
- border:2px dashed var(--line);border-radius:16px;
- padding:20px;text-align:center;background:var(--surface);
+ border:2px dashed var(--line);border-radius:14px;
+ padding:20px;text-align:center;
 }
-.upload input{display:none}
-.upload label{display:inline-block;margin-top:12px}
-.preview{
- max-width:100%;max-height:180px;border-radius:12px;margin-top:12px;
-}
-.filename{font-size:12px;overflow-wrap:anywhere;margin-top:10px}
-.progress{
- height:9px;border-radius:20px;background:var(--line);
- overflow:hidden;margin:12px 0;
-}
-.bar{
- height:100%;width:0;
- background:linear-gradient(90deg,var(--accent),var(--cyan));
-}
-.row{display:flex;justify-content:space-between;gap:10px}
-.status{font-size:13px;line-height:1.6;margin-top:13px}
+.upload input{margin-top:12px}
+.preview{max-width:100%;max-height:180px;margin-top:12px;border-radius:10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
 .list{display:grid;gap:12px;margin-top:15px}
 .item{
  display:flex;gap:12px;align-items:center;
- padding:12px;border-radius:14px;
- border:1px solid var(--line);background:var(--surface);
+ border:1px solid var(--line);border-radius:13px;padding:12px;
 }
-.thumb{width:52px;height:74px;object-fit:cover;border-radius:8px}
-.item-info{flex:1;min-width:0}
-.item-info strong{overflow-wrap:anywhere}
-.item-info small{display:block;color:var(--muted);margin-top:5px}
-#toast{
- position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
- background:var(--surface);padding:13px 17px;
- border:1px solid var(--line);border-radius:12px;
- box-shadow:0 10px 30px #0002;z-index:10;
-}
-@media(max-width:650px){
- main{padding:18px 12px 50px}
+.thumb{width:55px;height:75px;object-fit:cover;border-radius:8px}
+.info{flex:1;min-width:0}
+.info strong{overflow-wrap:anywhere}
+.info small{display:block;color:var(--muted);margin-top:5px}
+.badge{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--bg)}
+#message{margin-top:14px;font-size:13px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--bg);padding:14px;border-radius:12px}
+.stat strong{font-size:23px;display:block}
+@media(max-width:600px){
  .grid{grid-template-columns:1fr}
  .full{grid-column:auto}
- .glass{padding:15px}
- .logo{font-size:18px}
- .item{align-items:flex-start}
+ .stats{grid-template-columns:1fr 1fr}
+ .item{flex-wrap:wrap}
 }
 </style>
 </head>
 <body>
-
 <header>
  <div class="logo">WATCHER<span>.</span></div>
- <select id="theme">
-  <option value="auto">Auto</option>
+ <select id="theme" style="width:auto">
   <option value="light">Light</option>
   <option value="dark">Dark</option>
  </select>
@@ -128,318 +95,213 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 
 <main>
  <h1>Admin Studio</h1>
- <p class="muted">Manage your WATCHER content and media.</p>
+ <p class="muted">Content management dashboard</p>
+
+ <section class="glass">
+  <div class="stats">
+   <div class="stat"><strong id="total">0</strong><small>Total</small></div>
+   <div class="stat"><strong id="pending">0</strong><small>Pending</small></div>
+   <div class="stat"><strong id="published">0</strong><small>Published</small></div>
+  </div>
+ </section>
 
  <section class="glass">
   <h2>Add New Content</h2>
-
   <form id="form">
    <div class="grid">
     <div class="field">
-     <label>Content Title *</label>
-     <input id="title" required maxlength="180" placeholder="Enter title">
+     <label>Movie Title *</label>
+     <input id="title" required maxlength="180">
     </div>
-
     <div class="field">
      <label>Category *</label>
      <select id="category" required>
-      <option value="">Choose category</option>
+      <option value="">Choose</option>
       <option>Movie</option><option>Series</option>
       <option>Documentary</option><option>Short Film</option>
       <option>Animation</option><option>Other</option>
      </select>
     </div>
-
     <div class="field">
-     <label>Language *</label>
-     <select id="language" required>
-      <option value="">Choose language</option>
+     <label>Language</label>
+     <select id="language">
       <option>Hindi</option><option>English</option>
-      <option>Japanese</option><option>Korean</option>
-      <option>Other</option>
+      <option>Japanese</option><option>Korean</option><option>Other</option>
      </select>
     </div>
-
     <div class="field">
-     <label>Visibility</label>
-     <select id="published">
-      <option value="true">Published</option>
-      <option value="false">Draft</option>
+     <label>Publishing Status</label>
+     <select id="status">
+      <option value="pending">Pending Approval</option>
+      <option value="draft">Draft</option>
      </select>
     </div>
-
     <div class="field full">
      <label>Description *</label>
-     <textarea id="description" required placeholder="Write description"></textarea>
+     <textarea id="description" required></textarea>
     </div>
    </div>
 
    <div class="field">
     <label>Poster Image *</label>
     <div class="upload">
-     <div style="font-size:30px">▧</div>
-     <p class="muted">Choose an image from your tablet.</p>
-     <label class="btn primary" for="poster">Select Poster</label>
-     <input id="poster" type="file" accept="image/*" required>
-     <div id="posterName" class="filename">No image selected</div>
-     <img id="posterPreview" class="preview" hidden alt="Poster preview">
+     <input type="file" id="poster" accept="image/*" required>
+     <div id="posterName" class="muted">No poster selected</div>
+     <img id="posterPreview" class="preview" hidden>
     </div>
    </div>
 
    <div class="field">
-    <label>Video File *</label>
+    <label>Authorized Video File *</label>
     <div class="upload">
-     <div style="font-size:30px">▶</div>
-     <p class="muted">Choose an authorized video from your tablet.</p>
-     <label class="btn primary" for="video">Select Video</label>
-     <input id="video" type="file" accept="video/*" required>
-     <div id="videoName" class="filename">No video selected</div>
+     <input type="file" id="video" accept="video/*" required>
+     <div id="videoName" class="muted">No video selected</div>
     </div>
    </div>
 
-   <div id="progressBox" hidden>
-    <div class="row">
-     <span id="progressLabel" class="muted">Uploading</span>
-     <strong id="percent">0%</strong>
-    </div>
-    <div class="progress"><div class="bar" id="bar"></div></div>
-    <div class="row muted">
-     <span id="done">0 MB</span><span id="total">0 MB</span>
-    </div>
-   </div>
+   <label style="display:flex;gap:9px;align-items:center;margin-bottom:17px">
+    <input type="checkbox" id="rights" style="width:auto" required>
+    I own or have permission to distribute this content.
+   </label>
 
-   <div class="field">
-    <label>
-     <input id="rights" type="checkbox" style="width:auto">
-     I own or have permission to distribute these files.
-    </label>
+   <div class="actions">
+    <button class="btn primary" type="submit" id="save">Save Content</button>
+    <button class="btn" type="reset" id="clear">Clear</button>
    </div>
-
-   <button class="btn primary" id="save" type="submit">
-    Upload & Save Content
-   </button>
-   <button class="btn" id="clear" type="button">Clear</button>
-   <div id="status" class="status"></div>
+   <div id="message" class="muted"></div>
   </form>
  </section>
 
  <section class="glass">
   <h2>Content Library</h2>
-  <button class="btn" id="refresh">Refresh</button>
-  <div id="library" class="list">
-   <div class="muted">Loading content...</div>
+  <div class="actions">
+   <button class="btn" data-filter="all">All</button>
+   <button class="btn" data-filter="pending">Pending</button>
+   <button class="btn" data-filter="published">Published</button>
+   <button class="btn" data-filter="draft">Draft</button>
   </div>
+  <div id="library" class="list"></div>
  </section>
 </main>
 
-<div id="toast" hidden></div>
-
 <script>
-const SUPABASE_URL="https://jbltcwycxhmwdurgqgdn.supabase.co";
-const SUPABASE_KEY="sb_publishable_k-pkrJUOIM8EIoCCW07kYA_EttUIycH";
-
-const POSTER_FOLDER="/Movies/";
-const VIDEO_FOLDER="/Movies/";
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+let movies=[];
+let filter="all";
 
-// COMPATIBLE UNIQUE ID GENERATOR
-function makeUniqueId(){
- if(window.crypto && typeof window.crypto.randomUUID==="function"){
-  return window.crypto.randomUUID();
- }
- return Date.now().toString(36)+"_"+Math.random().toString(36).slice(2)+"_"+Math.random().toString(36).slice(2);
+$("theme").onchange=()=>{
+ document.documentElement.dataset.theme=
+ $("theme").value==="dark"?"dark":"";
+};
+
+function id(){
+ return "WATCHER-"+Date.now().toString(36).toUpperCase()+
+ "-"+Math.random().toString(36).slice(2,7).toUpperCase();
 }
 
-function notify(message){
- const t=$("toast");
- t.textContent=message;
- t.hidden=false;
- setTimeout(()=>t.hidden=true,3500);
-}
-function bytes(n){
- if(!n)return "0 MB";
- const u=["B","KB","MB","GB","TB"];
- const i=Math.floor(Math.log(n)/Math.log(1024));
- return (n/1024**i).toFixed(2)+" "+u[i];
-}
-function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
  }[c]));
 }
 
-// THEME
-function setTheme(v){
- const dark=matchMedia("(prefers-color-scheme: dark)").matches;
- document.documentElement.dataset.theme=v==="auto"?(dark?"dark":"light"):v;
+function updateStats(){
+ $("total").textContent=movies.length;
+ $("pending").textContent=movies.filter(x=>x.status==="pending").length;
+ $("published").textContent=movies.filter(x=>x.status==="published").length;
 }
-$("theme").onchange=e=>setTheme(e.target.value);
-setTheme("auto");
 
-// PREVIEW
-let previewURL=null;
+function render(){
+ updateStats();
+ const list=movies.filter(x=>filter==="all"||x.status===filter);
+ $("library").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+  <img class="thumb" src="${x.poster}" alt="">
+  <div class="info">
+   <strong>${esc(x.title)}</strong>
+   <small>${esc(x.category)} • ${esc(x.language)}</small>
+   <small>${esc(x.status)} • ${esc(x.id)}</small>
+  </div>
+  <div class="actions">
+   ${x.status!=="published"?`<button class="btn" onclick="publish('${x.id}')">Publish</button>`:""}
+   ${x.status==="published"?`<button class="btn" onclick="unpublish('${x.id}')">Unpublish</button>`:""}
+   <button class="btn" onclick="removeMovie('${x.id}')">Delete</button>
+  </div>
+ </div>`).join(""):'<p class="muted">No content in this section.</p>';
+}
+
 $("poster").onchange=()=>{
  const f=$("poster").files[0];
- if(previewURL)URL.revokeObjectURL(previewURL);
- previewURL=null;
  if(!f)return;
- if(!f.type.startsWith("image/")){
-  notify("Select an image file.");
-  $("poster").value="";
-  return;
- }
- previewURL=URL.createObjectURL(f);
- $("posterName").textContent=f.name+" • "+bytes(f.size);
- $("posterPreview").src=previewURL;
+ $("posterName").textContent=f.name+" ("+(f.size/1048576).toFixed(2)+" MB)";
+ $("posterPreview").src=URL.createObjectURL(f);
  $("posterPreview").hidden=false;
 };
 $("video").onchange=()=>{
  const f=$("video").files[0];
- $("videoName").textContent=f?f.name+" • "+bytes(f.size):"No video selected";
+ $("videoName").textContent=f?f.name+" ("+(f.size/1048576).toFixed(2)+" MB)":"No video selected";
 };
 
-// UPLOAD
-function uploadFile(file,folder,label){
- return new Promise((resolve,reject)=>{
-  const name=Date.now()+"_"+makeUniqueId()+"_"+
-   file.name.replace(/[^\w.-]/g,"_");
-
-  const data=new FormData();
-  data.append("f",file,name);
-
-  const xhr=new XMLHttpRequest();
-  xhr.open("POST",location.origin+folder,true);
-
-  $("progressBox").hidden=false;
-  $("progressLabel").textContent="Uploading "+label;
-  $("total").textContent=bytes(file.size);
-
-  xhr.upload.onprogress=e=>{
-   if(!e.lengthComputable)return;
-   const p=Math.round(e.loaded/e.total*100);
-   $("percent").textContent=p+"%";
-   $("bar").style.width=p+"%";
-   $("done").textContent=bytes(e.loaded);
-  };
-
-  xhr.onload=()=>{
-   if(xhr.status>=200&&xhr.status<300){
-    resolve(location.origin+folder+encodeURIComponent(name));
-   }else reject(new Error(label+" upload failed: HTTP "+xhr.status));
-  };
-  xhr.onerror=()=>reject(new Error("Server connection failed."));
-  xhr.onabort=()=>reject(new Error("Upload cancelled."));
-  xhr.send(data);
- });
-}
-
-// SAVE
-$("form").onsubmit=async e=>{
+$("form").onsubmit=e=>{
  e.preventDefault();
-
  const poster=$("poster").files[0];
  const video=$("video").files[0];
-
- if(!poster||!video){
-  notify("Select both poster and video.");
+ if(!poster||!video)return;
+ if(video.size>50*1024*1024){
+  $("message").textContent="Demo limit: video must be under 50 MB.";
   return;
  }
- if(!$("rights").checked){
-  notify("Confirm media distribution permission.");
+ if(poster.size>5*1024*1024){
+  $("message").textContent="Poster must be under 5 MB.";
   return;
  }
 
- $("save").disabled=true;
- $("status").textContent="Starting upload...";
-
- try{
-  $("progressLabel").textContent="Uploading poster";
-  const posterURL=await uploadFile(poster,POSTER_FOLDER,"poster");
-
-  const videoURL=await uploadFile(video,VIDEO_FOLDER,"video");
-
-  $("status").textContent="Saving database record...";
-
-  const record={
-   title:$("title").value.trim(),
-   category:$("category").value,
-   language:$("language").value,
-   description:$("description").value.trim(),
-   poster_url:posterURL,
-   video_url:videoURL,
-   is_published:$("published").value==="true"
-  };
-
-  const {error}=await db.from("Watcher_content").insert(record);
-  if(error)throw error;
-
-  $("status").textContent="Content saved successfully.";
-  $("status").className="status";
-  notify("Content saved.");
-  clearForm();
-  await loadLibrary();
-
- }catch(err){
-  $("status").textContent=err.message;
-  notify(err.message);
- }finally{
-  $("save").disabled=false;
- }
-};
-
-// RESET
-function clearForm(){
+ const record={
+  id:id(),
+  title:$("title").value.trim(),
+  category:$("category").value,
+  language:$("language").value,
+  description:$("description").value.trim(),
+  status:$("status").value,
+  poster:URL.createObjectURL(poster),
+  video:URL.createObjectURL(video),
+  createdAt:new Date().toISOString()
+ };
+ movies.unshift(record);
+ $("message").textContent=
+ "Demo record created. It exists only in this browser session; it is not uploaded or published online.";
  $("form").reset();
  $("posterPreview").hidden=true;
- $("posterName").textContent="No image selected";
+ $("posterName").textContent="No poster selected";
  $("videoName").textContent="No video selected";
- $("progressBox").hidden=true;
- if(previewURL)URL.revokeObjectURL(previewURL);
- previewURL=null;
-}
-$("clear").onclick=clearForm;
+ render();
+};
 
-// LIBRARY
-async function loadLibrary(){
- $("library").innerHTML='<div class="muted">Loading...</div>';
+window.publish=id=>{
+ const x=movies.find(m=>m.id===id);
+ if(x)x.status="published";
+ render();
+};
+window.unpublish=id=>{
+ const x=movies.find(m=>m.id===id);
+ if(x)x.status="pending";
+ render();
+};
+window.removeMovie=id=>{
+ if(!confirm("Delete this demo record?"))return;
+ movies=movies.filter(m=>m.id!==id);
+ render();
+};
 
- const {data,error}=await db.from("Watcher_content")
-  .select("id,title,category,language,poster_url,is_published")
-  .order("created_at",{ascending:false});
+document.querySelectorAll("[data-filter]").forEach(b=>{
+ b.onclick=()=>{
+  filter=b.dataset.filter;
+  render();
+ };
+});
 
- if(error){
-  $("library").textContent="Database error: "+error.message;
-  return;
- }
- if(!data?.length){
-  $("library").innerHTML='<div class="muted">No content yet.</div>';
-  return;
- }
-
- $("library").innerHTML=data.map(x=>`
-  <div class="item">
-   <img class="thumb" src="${escapeHTML(x.poster_url)}" alt="">
-   <div class="item-info">
-    <strong>${escapeHTML(x.title)}</strong>
-    <small>${escapeHTML(x.category)} • ${escapeHTML(x.language)}</small>
-    <small>${x.is_published?"Published":"Draft"}</small>
-   </div>
-   <button class="btn" onclick="removeRecord('${escapeHTML(x.id)}')">Delete</button>
-  </div>
- `).join("");
-}
-
-async function removeRecord(id){
- if(!confirm("Delete this content record?"))return;
- const {error}=await db.from("Watcher_content").delete().eq("id",id);
- if(error){notify(error.message);return;}
- notify("Record deleted.");
- loadLibrary();
-}
-$("refresh").onclick=loadLibrary;
-loadLibrary();
+render();
 </script>
 </body>
 </html>
